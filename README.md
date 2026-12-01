@@ -28,11 +28,34 @@ Settings → Pages → Deploy from a branch → `main` / `/docs`.
 
 Topic mastery is the average of the last three practice scores on that topic.
 
+## Accessibility for students with learning disabilities
+
+SmartStudy includes three groups of supports, built around evidence and the W3C's guidance on cognitive and learning disabilities:
+
+| Support | What it does | Who it helps |
+|---|---|---|
+| **Read-aloud and voice input** | A "Listen" button on every lesson section, tutor reply, flashcard, question and piece of feedback, with the part being read highlighted and adjustable speed. Maths symbols are read as words ("ohms", "squared"). Students can speak their questions and written answers instead of typing. | Dyslexia and other reading difficulties, slow or tired readers |
+| **Reading comfort controls** | The **Aa** button opens text size (up to 150%, scaling words without zooming the layout), wider letter, word and line spacing, a choice of fonts, background tints, a reading ruler and a calmer screen with no motion. | Dyslexia, visual stress, low vision |
+| **Focus mode, simpler wording and hints** | Lessons one step at a time with a checklist; "Say it more simply" on every section; tap any key term for its meaning; a two-step hint ladder in practice; no timers; practice progress saved so students can take a break. | ADHD, working-memory or processing difficulties, dyscalculia, test anxiety |
+
+### Ethical design rules
+
+- **Needs, not diagnoses.** Students are asked "What would help you learn?", never about a condition. No disability information is collected or stored, and supports are saved only on the student's own device.
+- **Supports are fair.** Using hints, read-aloud or simpler wording never lowers a score, mastery level or recommendation. Hints are logged next to answers but don't change whether an answer counts as correct.
+- **Hints don't give answers away.** The build fails if a written hint contains its answer, and the automatic concept reminder checks itself against the correct answer and switches to a gentler wording if it would reveal it.
+- **Checked content first, AI second.** "Say it more simply" shows a checked plain-language version from the knowledge base. Claude's rewrite is only used on request and is labelled.
+- **Equal access.** Every support works in demo mode and on GitHub Pages. On claude.ai, read-aloud uses Claude's voice and voice input uses Claude's dictation; elsewhere they use the browser's built-in speech.
+- **Honest claims.** Font choice is offered as a personal preference, because research hasn't found a font that helps all dyslexic readers.
+
+Next step worth taking: test these supports with students who would use them, and change them based on what they say.
+
 ## Project layout
 
 ```
 src/
   kb.js          Knowledge base: 16 topics covering every grade × subject, 96 tagged questions
+  support.js     Plain-language summaries and one practice hint per question
+  a11y.js        Reading comfort settings, read-aloud, voice input, reading ruler, term definitions
   sample.js      Sample student "Maya" and her sample history
   grade.js       Answer checking (multiple choice, numeric tolerance, short-answer keywords)
   app-core.js    State, persistence, tutor service (live + demo engines), analytics
@@ -40,7 +63,7 @@ src/
   app-study.js   Flashcards, assessments, progress, preferences, materials, events
   style.css      Design system and layout
   index.html     Page template
-build.js         Validates the knowledge base, self-tests the answer checker, assembles docs/index.html
+build.js         Validates content (including hints), self-tests the answer checker, assembles docs/index.html
 docs/            Built app (index.html) and a readable export of the knowledge base
 test/            End-to-end browser tests (Playwright)
 ```
@@ -57,6 +80,7 @@ To run the browser tests (needs Python Playwright and Chrome):
 python3 -m http.server 8765 --directory docs &
 python3 test/journey.py http://localhost:8765/index.html shots   # full student journey, demo mode
 python3 test/live.py    http://localhost:8765/index.html shots   # live-AI code paths with a mock
+python3 test/a11y.py    http://localhost:8765/index.html shots   # accessibility supports and fairness checks
 ```
 
 ### Connecting a different AI provider

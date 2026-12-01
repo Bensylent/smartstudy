@@ -25,7 +25,7 @@ VIEW_FN.flashcards = function () {
     <span class="face front">${c.c ? `<span class="tag ${weak.has(c.c) ? 'focus' : 'kb'}">${weak.has(c.c) ? ICON.flag : ''}${esc(c.c)}</span>` : ''}<span class="fq">${fmt(c.f)}</span><span class="hint">Tap or press Space to reveal</span></span>
     <span class="face back"><span class="fa">${fmt(c.b)}</span>${c.src === 'mat' ? `<span class="tag" style="position:absolute;bottom:16px">From your notes</span>` : ''}</span></button></div>`).join('')}</div>
   <div class="pips" id="pips" aria-hidden="true"></div>
-  <div class="deck-ctrl"><button class="btn ghost" data-act="deck-prev">${ICON.back} Previous</button><div class="mid"><button class="btn warn learning" data-act="mark" data-m="learning" aria-pressed="false">Still learning</button><button class="btn teal known" data-act="mark" data-m="known" aria-pressed="false">${ICON.check} Got it</button></div><button class="btn ghost" data-act="deck-next">Next ${ICON.arrow}</button></div>
+  <div class="deck-ctrl"><button class="btn ghost" data-act="deck-prev">${ICON.back} Previous</button><div class="mid">${Voice.canSpeak() ? `<button class="btn ghost" data-act="listen-card" aria-label="Listen to this card">${ICON.speaker} Listen</button>` : ''}<button class="btn warn learning" data-act="mark" data-m="learning" aria-pressed="false">Still learning</button><button class="btn teal known" data-act="mark" data-m="known" aria-pressed="false">${ICON.check} Got it</button></div><button class="btn ghost" data-act="deck-next">Next ${ICON.arrow}</button></div>
   <div id="deck-sum"></div>
   <div class="row" style="margin-top:26px;justify-content:center">${AI.live() ? `<button class="btn soft" data-act="deck-ai" ${V.busy ? 'disabled' : ''}>${V.busy ? '<span class="spin"></span> Writing…' : ICON.spark + ' Write a fresh deck with Claude'}</button>` : ''}<button class="btn ghost" data-act="go" data-view="tutor">Back to lesson</button><button class="btn" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></div>`;
 };
@@ -49,7 +49,7 @@ function updateDeckUI() {
 function deckGo(i) {
   const d = V.deck, deck = document.getElementById('deck'); if (!deck) return;
   i = Math.max(0, Math.min(d.cards.length - 1, i)); d.i = i;
-  deck.scrollTo({ left: i * deck.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  deck.scrollTo({ left: i * deck.clientWidth, behavior: isStill() ? 'auto' : 'smooth' });
   updateDeckUI();
 }
 function flipCard(i) {
@@ -103,9 +103,19 @@ function selectQuestions(t) {
 }
 VIEW_FN.practice = function () {
   const t = T(S.ui.topicId);
-  if (!V.quiz || V.quiz.topicId !== t.id) V.quiz = { topicId: t.id, phase: 'intro' };
+  if (!V.quiz || V.quiz.topicId !== t.id) {
+    const saved = S.ui.quiz;
+    V.quiz = saved && saved.topicId === t.id && saved.qs?.length ? { ...saved, phase: 'q', checking: false, resumed: true } : { topicId: t.id, phase: 'intro' };
+  }
   return `${crumbs(t)}<div class="quiz-wrap" id="quiz">${quizInner(t)}</div>`;
 };
+// Practice progress is saved after every step, so a student can take a break and carry on later.
+function saveQuizDraft() {
+  const z = V.quiz;
+  if (z && z.phase === 'q') S.ui.quiz = { topicId: z.topicId, qs: z.qs, i: z.i, answers: z.answers, src: z.src, hints: z.hints || {}, at: Date.now() };
+  else delete S.ui.quiz;
+  save();
+}
 function quizInner(t) { const z = V.quiz; return z.phase === 'intro' ? quizIntro(t) : z.phase === 'done' ? quizResults(t) : quizQuestion(t); }
 function rerenderQuiz(focus) {
   const el = document.getElementById('quiz'); if (!el) return;
@@ -115,8 +125,8 @@ function rerenderQuiz(focus) {
 }
 function quizIntro(t) {
   const weak = weakConcepts(t.id), atts = R().attempts.filter(a => a.topicId === t.id), last = atts[atts.length - 1];
-  return `<section class="card"><p class="fine">Practice assessment</p><h1 style="font-size:clamp(26px,3vw,36px)">${esc(t.title)}</h1>
-  <ul class="intro-list"><li>${ICON.check}<span>Five questions, one at a time, with feedback after each answer</span></li><li>${ICON.check}<span>A mix of multiple choice, short answers and calculations, from warm-up to challenge</span></li><li>${ICON.check}<span>Mistakes are saved to your learning profile, so your next lesson can adapt</span></li>${weak.length ? `<li>${ICON.flag}<span>Focus for this set: questions on ${listJoin(weak.slice(0, 2).map(w => '<b>' + esc(w.concept) + '</b>'))} come first</span></li>` : ''}</ul>
+  return `<section class="card"><p class="fine">Practice assessment</p><h1 class="h1s">${esc(t.title)}</h1>
+  <ul class="intro-list"><li>${ICON.check}<span>Five questions, one at a time, with feedback after each answer</span></li><li>${ICON.check}<span>A mix of multiple choice, short answers and calculations, from warm-up to challenge</span></li><li>${ICON.check}<span>Mistakes are saved to your learning profile, so your next lesson can adapt</span></li><li>${ICON.bulb}<span>No timer. Hints are there if you want them, and using one never lowers your score</span></li>${weak.length ? `<li>${ICON.flag}<span>Focus for this set: questions on ${listJoin(weak.slice(0, 2).map(w => '<b>' + esc(w.concept) + '</b>'))} come first</span></li>` : ''}</ul>
   ${last ? `<p class="fine">Last attempt: ${last.score} of ${last.total} correct, ${ago(last.at).toLowerCase()}. Current mastery: ${topicMastery(t.id)}%.</p>` : ''}
   <div class="row" style="margin-top:16px"><button class="btn" data-act="quiz-start">Start the assessment ${ICON.arrow}</button>${AI.live() ? `<button class="btn ghost" data-act="quiz-ai" ${V.busy ? 'disabled' : ''}>${V.busy ? '<span class="spin"></span> Writing questions…' : ICON.spark + ' Have Claude write a fresh set'}</button>` : ''}</div>
   <div class="tags" style="margin-top:16px">${srcTag('kb')}${AI.live() ? '' : srcTag('demo')}</div></section>`;
@@ -128,16 +138,45 @@ function quizQuestion(t) {
   let input;
   if (q.type === 'mcq') input = `<div class="opts" role="group" aria-label="Answer options">${q.opts.map((o, n) => { const cls = a ? (o === q.key ? 'right' : o === a.given ? 'wrong' : '') : ''; return `<button class="opt-btn ${cls}" data-act="q-opt" data-n="${n}" ${a ? 'aria-disabled="true"' : ''}><span class="k">${'ABCDEF'[n]}</span><span>${fmt(o)}</span></button>`; }).join('')}</div>`;
   else if (q.type === 'num') input = `<form id="q-form" class="ans-in"><label class="sr" for="q-in">Your answer</label><input id="q-in" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="${a ? esc(a.given) : ''}" ${a ? 'disabled' : ''}>${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}${a ? '' : `<button class="btn" type="submit">Check</button>`}</form>`;
-  else input = `<form id="q-form" style="margin-top:16px"><label class="sr" for="q-in">Your answer</label><textarea id="q-in" rows="3" placeholder="Explain in a sentence or two" ${a || z.checking ? 'disabled' : ''}>${a ? esc(a.given) : esc(z.draft || '')}</textarea>${a ? '' : `<div class="row end" style="margin-top:10px"><button class="btn" type="submit" ${z.checking ? 'disabled' : ''}>${z.checking ? '<span class="spin"></span> Checking…' : 'Check answer'}</button></div>`}</form>`;
-  return `<section class="card"><div class="quiz-top"><span>Question ${z.i + 1} of ${z.qs.length}</span><div class="qdots" aria-hidden="true">${dots}</div></div>
-  <div class="tags"><span class="tag">${lvl}</span><span class="tag kb">${esc(q.c)}</span>${z.src === 'live' ? srcTag('live') : ''}</div>
-  <h2 class="qtext" id="qtext" tabindex="-1">${fmt(q.q)}</h2>${q.code ? `<pre class="code"><code>${esc(q.code)}</code></pre>` : ''}
-  ${input}<div aria-live="polite">${a ? answerFeedback(q, a) : ''}</div>
-  ${a ? `<div class="row end" style="margin-top:16px"><button class="btn" data-act="q-next" id="q-next">${z.i < z.qs.length - 1 ? 'Next question' : 'See my results'} ${ICON.arrow}</button></div>` : ''}</section>`;
+  else input = `<form id="q-form" style="margin-top:16px"><label class="sr" for="q-in">Your answer</label><textarea id="q-in" rows="3" placeholder="Explain in a sentence or two, or use the microphone" ${a || z.checking ? 'disabled' : ''}>${a ? esc(a.given) : esc(z.draft || '')}</textarea>${a ? '' : `<div class="row end" style="margin-top:10px">${micBtn('q-in')}<button class="btn" type="submit" ${z.checking ? 'disabled' : ''}>${z.checking ? '<span class="spin"></span> Checking…' : 'Check answer'}</button></div>`}</form>`;
+  const resumed = z.resumed ? `<div class="banner" style="margin-bottom:14px"><span>Welcome back. Your place was saved, so you’re on question ${z.i + 1}.</span></div>` : '';
+  z.resumed = false;
+  return `${resumed}<section class="card"><div class="quiz-top"><span>Question ${z.i + 1} of ${z.qs.length}</span><div class="qdots" aria-hidden="true">${dots}</div></div>
+  <div class="row" style="justify-content:space-between"><div class="tags"><span class="tag">${lvl}</span><span class="tag kb">${esc(q.c)}</span>${z.src === 'live' ? srcTag('live') : ''}</div>${listenBtn('#q-read', 'the question and answer options')}</div>
+  <div id="q-read"><h2 class="qtext" id="qtext" tabindex="-1">${fmt(q.q)}</h2>${q.code ? `<pre class="code"><code>${esc(q.code)}</code></pre>` : ''}
+  ${q.type === 'mcq' ? input : ''}</div>${q.type === 'mcq' ? '' : input}
+  ${hintsHTML(q, z, a)}
+  <div aria-live="polite">${a ? answerFeedback(q, a) : ''}</div>
+  <div class="row" style="margin-top:16px;justify-content:space-between">${a ? '<span></span>' : `<button class="btn sm ghost" data-act="go" data-view="home">Take a break: your place is saved</button>`}${a ? `<button class="btn" data-act="q-next" id="q-next">${z.i < z.qs.length - 1 ? 'Next question' : 'See my results'} ${ICON.arrow}</button>` : ''}</div></section>`;
+}
+// Two-step hint ladder: a concept reminder from the lesson, then a strategy hint. Hints never lower a score.
+// The automatic reminder is checked against the correct answer so it never gives it away:
+// if the lesson sentence or even the concept name would reveal it, a gentler wording is used.
+function safeReminder(q) {
+  const t = T(V.quiz.topicId), sec = t.sections.find(s => s.c === q.c);
+  const qn = norm(q.q + ' ' + (q.code || ''));
+  const key = q.type === 'mcq' ? (q.key ?? q.o[q.a]) : '';
+  const others = q.type === 'mcq' ? norm(q.o.filter(o => o !== key).join(' ')) : '';
+  const words = q.type === 'mcq' ? norm(key).split(/[^a-z0-9²³₀-₉']+/).filter(w => w.length > 2 && !STOP.has(w) && !qn.includes(w) && !others.includes(w)) : [];
+  const leaks = txt => { const n = norm(txt); return words.some(w => n.includes(w)) || (q.type === 'num' && new RegExp(`(^|[^\\d.])${reEsc(String(Math.abs(q.a)))}(?![\\d.])`).test(n)); };
+  const cands = [
+    sec && `Look back at **${q.c}** in the lesson. ${firstSentence(sec.text)}`,
+    `Look back at the lesson section on **${q.c}**.`,
+    q.type === 'mcq' ? 'Read the question again slowly and pick out the key words. Can you rule out any options before choosing?' : 'Read the question again slowly. What is it asking you to find, and which idea or formula links what you know to it?'
+  ].filter(Boolean);
+  return cands.find(c => !leaks(c)) || cands[cands.length - 1];
+}
+function hintList(q) { return [safeReminder(q), q.hint].filter(Boolean); }
+function hintsHTML(q, z, a) {
+  const list = hintList(q), used = (z.hints || {})[z.i] || 0;
+  const shown = list.slice(0, used).map((h, i) => `<p class="hint"><b>Hint ${i + 1}.</b> ${fmt(h)}</p>`).join('');
+  const more = !a && used < list.length ? `<button type="button" class="btn sm soft" data-act="hint">${ICON.bulb} ${used ? 'Show another hint' : 'Get a hint'}</button>` : '';
+  if (!shown && !more) return '';
+  return `<div class="hints" aria-live="polite">${shown}${more ? `<div class="row">${more}<span class="fine">Hints never lower your score.</span></div>` : ''}</div>`;
 }
 function answerFeedback(q, a) {
   const by = a.by === 'claude' ? 'Marked by Claude' : a.by === 'keywords' ? 'Marked by keyword check' : 'Marked automatically';
-  return `<div class="fb ${a.correct ? '' : 'bad'}"><p class="verdict">${a.correct ? ICON.check : ICON.x}${esc(a.phrase)}</p>
+  return `<div class="fb ${a.correct ? '' : 'bad'}" id="fb"><div class="row" style="justify-content:space-between"><p class="verdict">${a.correct ? ICON.check : ICON.x}${esc(a.phrase)}</p>${listenBtn('#fb', 'the feedback')}</div>
   ${!a.correct ? `<p><b>Correct answer:</b> ${fmt(answerText(q))}</p>` : q.type === 'short' ? `<p><b>Model answer:</b> ${fmt(q.a)}</p>` : ''}
   ${a.feedback ? `<p>${fmt(a.feedback)}</p>` : ''}<p><b>Why:</b> ${fmt(q.why)}</p><p class="fine">Concept tested: <b>${esc(q.c)}</b> · ${by}</p>
   ${!a.correct ? `<p class="noted">${ICON.memory}<span>Saved to your learning profile under <b>${esc(q.c)}</b>.${q.mis ? ' Common mix-up: ' + esc(q.mis) : ''}</span></p>` : ''}</div>`;
@@ -154,9 +193,11 @@ async function submitAnswer(given) {
     try { const g = await gradeWithClaude(t, q, given); if (g) res = g; } catch (e) { AI.fail(e); }
     z.checking = false;
   }
-  z.answers[z.i] = { given, correct: res.correct, by: res.by, feedback: res.feedback || '', phrase: pick(VOICE[S.profile.personality][res.correct ? 'right' : 'wrong']) };
+  const hints = (z.hints || {})[z.i] || 0;
+  z.answers[z.i] = { given, correct: res.correct, by: res.by, feedback: res.feedback || '', hints, phrase: pick(VOICE[S.profile.personality][res.correct ? 'right' : 'wrong']) };
   z.draft = '';
-  recordAnswer(t, q, res.correct, given, 'assess');
+  recordAnswer(t, q, res.correct, given, 'assess', hints);
+  saveQuizDraft();
   rerenderQuiz(); document.getElementById('q-next')?.focus({ preventScroll: true });
 }
 async function gradeWithClaude(t, q, given) {
@@ -168,7 +209,9 @@ function finishQuiz() {
   const t = T(S.ui.topicId), z = V.quiz, before = topicMastery(t.id);
   const score = z.answers.filter(a => a.correct).length, n = z.qs.length;
   const weak = [...new Set(z.qs.filter((q, i) => !z.answers[i].correct).map(q => q.c))];
-  R().attempts.push({ topicId: t.id, at: Date.now(), score, total: n, pct: pct(score, n), weak, src: z.src });
+  const hints = z.answers.reduce((s, a) => s + (a.hints || 0), 0);
+  R().attempts.push({ topicId: t.id, at: Date.now(), score, total: n, pct: pct(score, n), weak, src: z.src, hints });
+  delete S.ui.quiz;
   logActivity('assess', t.id, `Practice assessment: ${score}/${n} correct`);
   save();
   Object.assign(z, { phase: 'done', before, after: topicMastery(t.id) });
@@ -183,7 +226,7 @@ function quizResults(t) {
   if (pc < 60) next = { text: `Re-read the lesson${struggled.length ? `: the sections on ${list} are now flagged for you` : ''}. Then try the flashcards before another set.`, act: 'go', view: 'tutor', label: 'Back to the lesson' };
   else if (pc < 80) next = { text: `Do a quick flashcard round${struggled.length ? ` focused on ${list}` : ''}, then try a fresh set to push your mastery past 80%.`, act: 'go', view: 'flashcards', label: 'Open flashcards' };
   else { const nt = nextNewTopic(t.subject); next = nt ? { text: `You’re ready to move on. Next up: ${nt.title} (Grade ${nt.grade} ${SUBJ(nt.subject).name}).`, act: 'open', id: nt.id, label: `Start ${shortTitle(nt)}` } : { text: 'Try another set to make sure it sticks.', act: 'quiz-retake', label: 'Try another set' }; }
-  return `<section class="card"><div class="res-top">${ring(pc, 132, 'Score')}<div style="flex:1;min-width:240px"><p class="fine">Results · ${esc(t.title)}</p><h1 style="font-size:clamp(28px,3vw,38px)">${score} of ${n} correct</h1><p>${esc(VOICE[p.personality].done(pc))}</p><span class="delta">${ICON.chart} Topic mastery: ${z.before == null ? 'new' : z.before + '%'} → ${z.after}%</span></div></div>
+  return `<section class="card"><div class="res-top">${ring(pc, 132, 'Score')}<div style="flex:1;min-width:240px"><p class="fine">Results · ${esc(t.title)}</p><h1 class="h1s">${score} of ${n} correct</h1><p>${esc(VOICE[p.personality].done(pc))}</p><span class="delta">${ICON.chart} Topic mastery: ${z.before == null ? 'new' : z.before + '%'} → ${z.after}%</span>${(() => { const h = z.answers.reduce((s, a) => s + (a.hints || 0), 0); return h ? `<p class="fine" style="margin-top:10px">You used ${h} hint${h > 1 ? 's' : ''}. Hints never lower your score: asking for help is part of learning.</p>` : ''; })()}</div></div>
   <div class="grid-2"><div class="res-block"><h2>Your answers</h2><ul class="ans-list">${z.qs.map((q, i) => { const a = z.answers[i]; return `<li><span class="m ${a.correct ? '' : 'x'}">${a.correct ? ICON.check : ICON.x}</span><span>${fmt(q.q)}<small>${esc(q.c)} · You answered: ${esc(a.given.length > 80 ? a.given.slice(0, 80) + '…' : a.given)}${a.correct ? '' : ` · Correct: ${esc(String(answerText(q)).length > 110 ? String(answerText(q)).slice(0, 110).replace(/\s+\S*$/, '') + '…' : answerText(q))}`}</small></span></li>`; }).join('')}</ul></div>
   <div><div class="res-block"><h2>Where you struggled</h2>${struggled.length ? `<div class="tags">${struggled.map(c => `<span class="tag focus">${ICON.flag}${esc(c)}</span>`).join('')}</div><p class="fine" style="margin-top:8px">Saved to your learning profile. Your next lesson on this topic will flag these sections, and your next practice set will lean on them.</p>` : `<p class="fine">Nothing this time: every concept was answered correctly.</p>`}</div>
   <div class="res-block"><h2>Recommended to review</h2>${review.length ? review.map(c => `<div class="row" style="margin-bottom:8px"><span style="flex:1;font-weight:600">${esc(c)}</span><button class="btn sm ghost" data-act="go" data-view="tutor">Lesson</button><button class="btn sm ghost" data-act="go" data-view="flashcards">Flashcards</button></div>`).join('') : `<p class="fine">No review needed right now.</p>`}</div>
@@ -192,11 +235,11 @@ function quizResults(t) {
 }
 async function aiQuestions(t) {
   const concepts = t.sections.map(s => s.c);
-  const prompt = `${tutorBrief(t)}\n\nTask: write a fresh five-question practice assessment on "${t.title}" (Grade ${t.grade}). Don't copy the knowledge base questions. Mix: 2 multiple choice, 2 numeric calculations where the topic allows (otherwise multiple choice), 1 short written answer. Levels: 2 "intro", 2 "core", 1 "challenge", ordered from intro to challenge. Give extra weight to the student's weak concepts. Every "concept" must be one of: ${concepts.map(c => JSON.stringify(c)).join(', ')}. Double-check every answer.\n\nReturn JSON: {"questions":[{"type":"mcq","level":"intro","concept":"...","question":"...","options":["...","...","...","..."],"answer":0,"why":"...","misconception":"..."},{"type":"num","level":"core","concept":"...","question":"...","answer":12.5,"unit":"m/s","why":"..."},{"type":"short","level":"core","concept":"...","question":"...","answer":"model answer","keywords":[["key word","alternative"]],"why":"..."}]}\nFor mcq, "answer" is the index of the correct option. For num, "answer" is a plain number.`;
+  const prompt = `${tutorBrief(t)}\n\nTask: write a fresh five-question practice assessment on "${t.title}" (Grade ${t.grade}). Don't copy the knowledge base questions. Mix: 2 multiple choice, 2 numeric calculations where the topic allows (otherwise multiple choice), 1 short written answer. Levels: 2 "intro", 2 "core", 1 "challenge", ordered from intro to challenge. Give extra weight to the student's weak concepts. Every "concept" must be one of: ${concepts.map(c => JSON.stringify(c)).join(', ')}. Double-check every answer.\n\nReturn JSON: {"questions":[{"type":"mcq","level":"intro","concept":"...","question":"...","options":["...","...","...","..."],"answer":0,"why":"...","misconception":"...","hint":"a nudge that doesn't give the answer away"},{"type":"num","level":"core","concept":"...","question":"...","answer":12.5,"unit":"m/s","why":"..."},{"type":"short","level":"core","concept":"...","question":"...","answer":"model answer","keywords":[["key word","alternative"]],"why":"..."}]}\nFor mcq, "answer" is the index of the correct option. For num, "answer" is a plain number.`;
   const v = await AI.json(prompt, 'default');
   const out = [];
   for (const x of (Array.isArray(v?.questions) ? v.questions : []).slice(0, 5)) {
-    const base = { level: LEVEL_ORDER[x?.level] != null ? x.level : 'core', c: concepts.includes(x?.concept) ? x.concept : concepts[0], q: String(x?.question || ''), why: String(x?.why || ''), mis: String(x?.misconception || '') };
+    const base = { level: LEVEL_ORDER[x?.level] != null ? x.level : 'core', c: concepts.includes(x?.concept) ? x.concept : concepts[0], q: String(x?.question || ''), why: String(x?.why || ''), mis: String(x?.misconception || ''), hint: String(x?.hint || '') };
     if (!base.q) continue;
     const num = typeof x.answer === 'number' ? x.answer : parseFloat(x.answer);
     if (x.type === 'mcq' && Array.isArray(x.options) && x.options.length >= 2 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < x.options.length) out.push({ ...base, type: 'mcq', o: x.options.map(String), a: x.answer });
@@ -237,6 +280,7 @@ VIEW_FN.preferences = function () {
   const p = S.profile, d = V.matDraft || {}, defSubj = d.subject || T(S.ui.topicId)?.subject || 'any';
   return `<header class="page-head"><div><h1>Preferences and materials</h1><p>Change how your tutor teaches, and add your own study material.</p></div></header>
   <div class="vstack">
+  <section class="card" id="access"><h2>Reading and accessibility</h2><p class="muted" style="margin:6px 0 18px">Make SmartStudy easier to read, hear and follow. These apply straight away, and you can also reach them from the Aa button at any time.</p>${a11yControls('pf')}</section>
   <form class="card" id="prefs-form"><h2 style="margin-bottom:18px">Learning preferences</h2>${profileFields(p)}
     ${AI.available ? `<div class="field"><label class="switch"><input type="checkbox" name="live" ${S.settings.live !== false ? 'checked' : ''}><span><b>Use the live AI tutor</b><br><span class="fine">When on, chat replies, tailored lessons, fresh question sets and the marking of written answers are generated by Claude. When off, SmartStudy runs in demo mode from its knowledge base.</span></span></label></div>` : ''}
     <button class="btn" type="submit">Save preferences</button></form>
@@ -300,9 +344,39 @@ function saveMaterial(f) {
 }
 
 // ════════════════════════ Events ════════════════════════
-function resetSession() { Object.assign(V, { subject: null, grade: null, exShown: {}, checkOrder: {}, checkDone: {}, tailored: {}, tailoring: false, alt: {}, deck: null, quiz: null, busy: false, matDraft: null }); }
+function resetSession() { Object.assign(V, { subject: null, grade: null, step: {}, simple: {}, simplifying: null, exShown: {}, checkOrder: {}, checkDone: {}, tailored: {}, tailoring: false, alt: {}, deck: null, quiz: null, busy: false, matDraft: null }); }
 function refreshLesson() { const el = document.getElementById('lesson'); if (el) el.innerHTML = lessonHTML(T(S.ui.topicId)); }
 const ACT = {
+  // accessibility
+  'a11y-open': () => openA11yPanel(),
+  'a11y-close': () => closeA11yPanel(),
+  listen: el => { const root = document.querySelector(el.dataset.target); if (root) Voice.read(root, el.getAttribute('aria-label')?.replace(/^Listen to /, 'Reading ') || 'Reading aloud'); },
+  'listen-card': () => {
+    const d = V.deck, c = d.cards[d.i], face = document.querySelector(`.flash[data-i="${d.i}"] ${d.flipped[d.i] ? '.back' : '.front'}`);
+    Voice.play([{ el: face, text: say(d.flipped[d.i] ? 'Answer: ' + c.b : c.f) }], 'Reading the card');
+  },
+  'stop-reading': () => Voice.stop(),
+  mic: el => Mic.toggle(el),
+  define: el => { const d = document.getElementById(el.getAttribute('aria-controls')); if (!d) return; d.hidden = !d.hidden; el.setAttribute('aria-expanded', String(!d.hidden)); },
+  step: el => {
+    V.step[S.ui.topicId] = +el.dataset.i; Voice.stop(); refreshLesson();
+    const lesson = document.getElementById('lesson'); lesson.scrollIntoView({ block: 'start', behavior: isStill() ? 'auto' : 'smooth' });
+    lesson.querySelector('.lsec h2')?.focus({ preventScroll: true });
+  },
+  simplify: el => {
+    const t = T(S.ui.topicId), tl = V.tailored[t.id], k = t.id + (tl ? ':ai' : '') + ':' + el.dataset.part;
+    if (tl) return ACT['simplify-ai'](el);
+    V.simple[k] = { src: 'kb' }; refreshLesson();
+  },
+  'simplify-ai': async el => {
+    const t = T(S.ui.topicId), part = el.dataset.part, k = t.id + (V.tailored[t.id] ? ':ai' : '') + ':' + part;
+    if (!AI.live() || V.simplifying) return;
+    V.simplifying = k; refreshLesson();
+    try { const text = await simplifyLive(t, part); if (text) V.simple[k] = { src: 'live', text }; }
+    catch (e) { if (e?.code) AI.fail(e); else toast('Claude couldn’t simplify that just now.'); }
+    V.simplifying = null; if (route() === 'tutor') refreshLesson();
+  },
+  'simplify-off': el => { const t = T(S.ui.topicId); V.simple[t.id + (V.tailored[t.id] ? ':ai' : '') + ':' + el.dataset.part] = false; refreshLesson(); },
   'use-sample': () => { S = sampleState(); resetSession(); save(); go('home'); },
   continue: () => { const t = T(S.ui.topicId) || T(recommendations()[0]?.topicId) || nextNewTopic(); if (t) openTopic(t.id); },
   'pick-subject': el => {
@@ -344,16 +418,17 @@ const ACT = {
     catch (e) { if (e?.code) AI.fail(e); else toast('Claude’s deck came back incomplete, so the standard deck stays.'); }
     V.busy = false; if (route() === 'flashcards') render();
   },
-  'quiz-start': () => { const t = T(S.ui.topicId); Object.assign(V.quiz, { qs: selectQuestions(t), i: 0, answers: [], phase: 'q', src: 'kb' }); rerenderQuiz('top'); },
+  'quiz-start': () => { const t = T(S.ui.topicId); Object.assign(V.quiz, { qs: selectQuestions(t), i: 0, answers: [], hints: {}, phase: 'q', src: 'kb' }); saveQuizDraft(); rerenderQuiz('top'); },
   'quiz-ai': async () => {
     const t = T(S.ui.topicId); if (V.busy) return; V.busy = true; rerenderQuiz();
-    try { const qs = await aiQuestions(t); Object.assign(V.quiz, { qs, i: 0, answers: [], phase: 'q', src: 'live' }); }
-    catch (e) { if (e?.code) AI.fail(e); else toast('Claude’s questions came back incomplete. Starting the standard set instead.'); Object.assign(V.quiz, { qs: selectQuestions(t), i: 0, answers: [], phase: 'q', src: 'kb' }); }
-    V.busy = false; if (route() === 'practice') rerenderQuiz('top');
+    try { const qs = await aiQuestions(t); Object.assign(V.quiz, { qs, i: 0, answers: [], hints: {}, phase: 'q', src: 'live' }); }
+    catch (e) { if (e?.code) AI.fail(e); else toast('Claude’s questions came back incomplete. Starting the standard set instead.'); Object.assign(V.quiz, { qs: selectQuestions(t), i: 0, answers: [], hints: {}, phase: 'q', src: 'kb' }); }
+    V.busy = false; saveQuizDraft(); if (route() === 'practice') rerenderQuiz('top');
   },
   'q-opt': el => { if (el.getAttribute('aria-disabled') === 'true') return; const q = V.quiz.qs[V.quiz.i]; submitAnswer(q.opts[+el.dataset.n]); },
-  'q-next': () => { const z = V.quiz; if (z.i < z.qs.length - 1) { z.i++; rerenderQuiz('top'); } else finishQuiz(); },
-  'quiz-retake': () => { V.quiz = { topicId: S.ui.topicId, phase: 'intro' }; if (route() !== 'practice') go('practice'); else rerenderQuiz('top'); },
+  'q-next': () => { const z = V.quiz; if (z.i < z.qs.length - 1) { z.i++; saveQuizDraft(); rerenderQuiz('top'); } else finishQuiz(); },
+  hint: () => { const z = V.quiz; z.hints ||= {}; z.hints[z.i] = (z.hints[z.i] || 0) + 1; saveQuizDraft(); rerenderQuiz(); document.querySelector('.hints .hint:last-of-type')?.scrollIntoView({ block: 'nearest', behavior: isStill() ? 'auto' : 'smooth' }); },
+  'quiz-retake': () => { delete S.ui.quiz; save(); V.quiz = { topicId: S.ui.topicId, phase: 'intro' }; if (route() !== 'practice') go('practice'); else rerenderQuiz('top'); },
   'mat-del': el => { S.materials = S.materials.filter(m => m.id !== el.dataset.id); V.deck = null; save(); render(); toast('Material removed.'); },
   'reset-sample': () => modal({ title: 'Reset demo data?', body: 'This replaces everything with the sample student, Maya, and her sample history. Your current profile, results and materials will be cleared.', actions: [{ label: 'Cancel', cls: 'ghost' }, { label: 'Reset to sample', run: () => { S = sampleState(); resetSession(); save(); go('home'); toast('Demo data reset.'); } }] }),
   'reset-blank': () => modal({ title: 'Start fresh?', body: 'This clears the current profile, results and materials so you can set up your own profile.', actions: [{ label: 'Cancel', cls: 'ghost' }, { label: 'Clear and start', cls: 'warn', run: () => { S = blankState(); resetSession(); save(); go('home'); } }] })
@@ -382,9 +457,14 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); deckGo(V.deck.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); deckGo(V.deck.i - 1); }
   }
-  if (e.key === 'Escape') document.getElementById('modal').innerHTML = '';
+  if (e.key === 'Escape') {
+    if (!document.getElementById('a11y-panel').hidden) closeA11yPanel();
+    else if (!document.getElementById('player').hidden) Voice.stop();
+    else document.getElementById('modal').innerHTML = '';
+  }
 });
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { Voice.stop(); Mic.stop(); render(); window.scrollTo(0, 0); });
+document.getElementById('scrim').addEventListener('click', closeA11yPanel);
 
 // Re-render once the live tutor becomes available, keeping anything typed.
 function softRender() {
@@ -394,4 +474,6 @@ function softRender() {
 }
 AI.init().then(() => { if (AI.available && S.profile && ['tutor', 'flashcards', 'practice', 'preferences'].includes(route()) && !V.busy) softRender(); });
 Cloud.init();
+applyA11y();
 render();
+Voice.init().then(() => { if (Voice.mic && S.profile && ['tutor', 'practice'].includes(route()) && !V.busy) softRender(); });

@@ -60,6 +60,10 @@ with sync_playwright() as p:
     page.locator(".opt-btn", has_text="Current").first.click(); page.wait_for_selector("#check-fb .fb")
     log.append("tailored check: " + page.inner_text("#check-fb .verdict"))
     page.click("text=Back to the standard lesson"); page.wait_for_timeout(100)
+    page.click("#sec-concept >> text=Say it more simply"); page.wait_for_selector(".simple-note")
+    page.click("text=Simplify further with Claude"); page.wait_for_selector("text=Simplified by Claude")
+    log.append("claude simplify: " + page.inner_text("#sec-concept .simple")[:60].replace("\n", " ") + " | prompt asks for short sentences: " + str(page.evaluate("window.__calls.filter(c=>c.kind==='text').pop().input.includes('short sentences')")))
+    page.click("#sec-concept >> text=Show the full version")
     log.append("banner gone: " + str(page.locator(".banner").count() == 0))
 
     page.goto(URL + "#flashcards"); page.wait_for_selector("text=Write a fresh deck with Claude")

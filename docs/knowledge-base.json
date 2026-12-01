@@ -129,7 +129,8 @@
           ],
           "a": 0,
           "why": "m = (8 − 2) / (3 − 1) = 6 / 2 = 3.",
-          "mis": "Dividing run by rise, or subtracting in a different order on top and bottom."
+          "mis": "Dividing run by rise, or subtracting in a different order on top and bottom.",
+          "hint": "Divide the change in y by the change in x, keeping the points in the same order on top and bottom."
         },
         {
           "type": "mcq",
@@ -144,7 +145,8 @@
           ],
           "a": 0,
           "why": "At x = 0, y = 4(0) − 7 = −7, so the line crosses at (0, −7).",
-          "mis": "Mixing up the slope with the intercept, or the x-axis with the y-axis."
+          "mis": "Mixing up the slope with the intercept, or the x-axis with the y-axis.",
+          "hint": "The y-intercept is the value of y when x = 0."
         },
         {
           "type": "num",
@@ -153,7 +155,8 @@
           "q": "A line has slope 3 and passes through (2, 11). What is its y-intercept b?",
           "a": 5,
           "why": "11 = 3(2) + b, so b = 11 − 6 = 5.",
-          "mis": "Substituting the point into the wrong variables."
+          "mis": "Substituting the point into the wrong variables.",
+          "hint": "Put x = 2, y = 11 and m = 3 into y = mx + b, then solve for b."
         },
         {
           "type": "short",
@@ -179,7 +182,8 @@
             ]
           ],
           "why": "The coefficient of d is the rate of change, which is the slope: $1.50 extra per km.",
-          "mis": "Treating the slope as a starting value."
+          "mis": "Treating the slope as a starting value.",
+          "hint": "Ask yourself what happens to the cost every time d goes up by 1."
         },
         {
           "type": "num",
@@ -188,7 +192,8 @@
           "q": "A line passes through (−2, 9) and (4, −3). What is y when x = 10?",
           "a": -15,
           "why": "m = (−3 − 9) / (4 − (−2)) = −2. Then 9 = −2(−2) + b gives b = 5. So y = −2(10) + 5 = −15.",
-          "mis": "Sign errors when subtracting negative coordinates."
+          "mis": "Sign errors when subtracting negative coordinates.",
+          "hint": "Find the slope first, then b, then put in x = 10. Watch the negative signs."
         },
         {
           "type": "mcq",
@@ -203,9 +208,11 @@
           ],
           "a": 0,
           "why": "Parallel lines have the same slope, −½. The intercept can be anything.",
-          "mis": "Confusing parallel (equal slopes) with perpendicular (negative reciprocal slopes)."
+          "mis": "Confusing parallel (equal slopes) with perpendicular (negative reciprocal slopes).",
+          "hint": "Parallel lines never meet, so they must be equally steep."
         }
-      ]
+      ],
+      "simple": "A straight line goes up or down by the same amount at every step. The slope tells you how steep it is. The y-intercept tells you where the line starts on the y-axis. Put them together and you get y = mx + b."
     },
     {
       "id": "g10-phys-motion",
@@ -308,7 +315,8 @@
           ],
           "a": 0,
           "why": "Velocity is a vector: it has size and direction. Speed and distance are scalars.",
-          "mis": "Using speed and velocity as if they mean the same thing."
+          "mis": "Using speed and velocity as if they mean the same thing.",
+          "hint": "Which of these quantities is a vector?"
         },
         {
           "type": "num",
@@ -317,7 +325,8 @@
           "q": "A bus travels 150 km in 2.5 h. What is its average speed in km/h?",
           "a": 60,
           "unit": "km/h",
-          "why": "Speed = distance ÷ time = 150 ÷ 2.5 = 60 km/h."
+          "why": "Speed = distance ÷ time = 150 ÷ 2.5 = 60 km/h.",
+          "hint": "Speed = distance ÷ time."
         },
         {
           "type": "num",
@@ -327,7 +336,8 @@
           "a": -5,
           "unit": "m/s²",
           "why": "a = (5 − 25) / 4 = −5 m/s². The negative sign shows it is accelerating opposite to its motion, so it is slowing down.",
-          "mis": "Dropping the negative sign, or subtracting initial minus final."
+          "mis": "Dropping the negative sign, or subtracting initial minus final.",
+          "hint": "Use a = (final velocity − initial velocity) ÷ time. Is the car speeding up or slowing down?"
         },
         {
           "type": "mcq",
@@ -342,7 +352,8 @@
           ],
           "a": 0,
           "why": "A flat line on a v–t graph means velocity isn’t changing, so acceleration (the slope) is zero.",
-          "mis": "Reading a velocity–time graph as if it were a position–time graph."
+          "mis": "Reading a velocity–time graph as if it were a position–time graph.",
+          "hint": "On a velocity–time graph, the slope is the acceleration. What is the slope of a flat line?"
         },
         {
           "type": "short",
@@ -365,7 +376,8 @@
             ]
           ],
           "why": "Velocity includes direction, so changing direction changes velocity, which is acceleration.",
-          "mis": "Thinking acceleration only means speeding up."
+          "mis": "Thinking acceleration only means speeding up.",
+          "hint": "Remember that velocity includes direction. What happens to the direction on a curve?"
         },
         {
           "type": "num",
@@ -375,9 +387,11 @@
           "a": 36,
           "unit": "m",
           "why": "The area is a triangle: ½ × base × height = ½ × 6 × 12 = 36 m.",
-          "mis": "Multiplying base by height without the ½ for a triangle."
+          "mis": "Multiplying base by height without the ½ for a triangle.",
+          "hint": "The area under the line is a triangle: ½ × base × height."
         }
-      ]
+      ],
+      "simple": "Speed is how fast something moves. Velocity is speed plus a direction. Acceleration is how quickly the velocity changes. Slowing down and turning count as acceleration too."
     },
     {
       "id": "g10-chem-reactions",
@@ -481,7 +495,8 @@
           ],
           "a": 0,
           "why": "Coefficients change how many molecules; subscripts would change the substance itself.",
-          "mis": "Changing subscripts to balance, which creates a different compound."
+          "mis": "Changing subscripts to balance, which creates a different compound.",
+          "hint": "Changing one kind of number would turn the substance into a different chemical."
         },
         {
           "type": "mcq",
@@ -496,7 +511,8 @@
           ],
           "a": 0,
           "why": "One compound breaks into simpler substances: AB → A + B.",
-          "mis": "Classifying by the products instead of the overall pattern."
+          "mis": "Classifying by the products instead of the overall pattern.",
+          "hint": "One reactant breaks into two or more products. Which pattern is that?"
         },
         {
           "type": "num",
@@ -504,7 +520,8 @@
           "c": "Balancing equations",
           "q": "Balance N₂ + _H₂ → 2NH₃. What coefficient goes in front of H₂?",
           "a": 3,
-          "why": "2NH₃ contains 6 H atoms, so you need 3H₂ (3 × 2 = 6)."
+          "why": "2NH₃ contains 6 H atoms, so you need 3H₂ (3 × 2 = 6).",
+          "hint": "Count the hydrogen atoms in 2NH₃, then work out how many H₂ molecules would supply them."
         },
         {
           "type": "num",
@@ -513,7 +530,8 @@
           "q": "12 g of carbon reacts completely with 32 g of oxygen to form carbon dioxide. What mass of CO₂ forms, in g?",
           "a": 44,
           "unit": "g",
-          "why": "Mass is conserved: 12 g + 32 g = 44 g of CO₂."
+          "why": "Mass is conserved: 12 g + 32 g = 44 g of CO₂.",
+          "hint": "Atoms aren’t created or destroyed, so think about adding the masses of the reactants."
         },
         {
           "type": "short",
@@ -535,7 +553,8 @@
             ]
           ],
           "why": "Mass only seems to disappear because gaseous products leave the system.",
-          "mis": "Thinking matter is destroyed when something burns."
+          "mis": "Thinking matter is destroyed when something burns.",
+          "hint": "Think about the products of burning. Are they solids, liquids or gases, and where do they go?"
         },
         {
           "type": "num",
@@ -544,9 +563,11 @@
           "q": "Balance _C₃H₈ + _O₂ → _CO₂ + _H₂O using the smallest whole numbers. What is the coefficient of O₂?",
           "a": 5,
           "why": "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O. Balance C (3), then H (8 H → 4H₂O), then O: 6 + 4 = 10 O atoms = 5O₂.",
-          "mis": "Balancing O before C and H, which forces you to redo the count."
+          "mis": "Balancing O before C and H, which forces you to redo the count.",
+          "hint": "Balance carbon first, then hydrogen, and leave oxygen until last. Count the O atoms in the products."
         }
-      ]
+      ],
+      "simple": "In a reaction, atoms swap partners to make new substances. No atoms are lost and none are made. So a balanced equation has the same atoms on both sides. You balance it by changing the big numbers in front."
     },
     {
       "id": "g10-bio-cells",
@@ -649,7 +670,8 @@
             "Cell wall"
           ],
           "a": 0,
-          "why": "Ribosomes read mRNA and join amino acids into proteins."
+          "why": "Ribosomes read mRNA and join amino acids into proteins.",
+          "hint": "These tiny structures read instructions from mRNA to build proteins."
         },
         {
           "type": "mcq",
@@ -664,7 +686,8 @@
           ],
           "a": 0,
           "why": "Chloroplasts are for photosynthesis, which animal cells don’t do. Both cell types have mitochondria.",
-          "mis": "Thinking plants don’t have mitochondria."
+          "mis": "Thinking plants don’t have mitochondria.",
+          "hint": "Which structure is needed for photosynthesis?"
         },
         {
           "type": "mcq",
@@ -679,7 +702,8 @@
           ],
           "a": 0,
           "why": "Photosynthesis makes glucose; plants still need mitochondria to release energy from it.",
-          "mis": "Thinking chloroplasts replace mitochondria in plants."
+          "mis": "Thinking chloroplasts replace mitochondria in plants.",
+          "hint": "Plants make glucose, but do they still need to release energy from it?"
         },
         {
           "type": "short",
@@ -709,7 +733,8 @@
             ]
           ],
           "why": "The membrane controls traffic: small or specific molecules get through; others are kept out or need transport proteins.",
-          "mis": "Thinking the membrane lets everything, or nothing, through."
+          "mis": "Thinking the membrane lets everything, or nothing, through.",
+          "hint": "Break the phrase into parts: “selective” means choosy, and “permeable” means things can pass through."
         },
         {
           "type": "short",
@@ -724,7 +749,8 @@
               "respiration"
             ]
           ],
-          "why": "More mitochondria means more cellular respiration, which meets the high energy demand of muscle contraction."
+          "why": "More mitochondria means more cellular respiration, which meets the high energy demand of muscle contraction.",
+          "hint": "What do mitochondria do, and what do working muscles need a lot of?"
         },
         {
           "type": "mcq",
@@ -739,9 +765,11 @@
           ],
           "a": 0,
           "why": "Moving a substance against its concentration gradient needs energy: that’s active transport.",
-          "mis": "Assuming substances can diffuse from low to high concentration."
+          "mis": "Assuming substances can diffuse from low to high concentration.",
+          "hint": "Moving something from low to high concentration is like going uphill. What does that need?"
         }
-      ]
+      ],
+      "simple": "Cells are the tiny building blocks of living things. Inside, small parts called organelles each do one job. The nucleus holds the DNA. Mitochondria release energy. The membrane controls what goes in and out."
     },
     {
       "id": "g10-cs-basics",
@@ -844,7 +872,8 @@
             "bool"
           ],
           "a": 0,
-          "why": "Numbers with a decimal point are floats."
+          "why": "Numbers with a decimal point are floats.",
+          "hint": "Does the number have a decimal point?"
         },
         {
           "type": "mcq",
@@ -859,7 +888,8 @@
           ],
           "a": 0,
           "why": "The right side is worked out first (4 × 3 = 12), then stored back into x.",
-          "mis": "Reading = as a maths equation instead of “store”."
+          "mis": "Reading = as a maths equation instead of “store”.",
+          "hint": "Python works out the right side first, then stores the result back in x."
         },
         {
           "type": "mcq",
@@ -875,7 +905,8 @@
           ],
           "a": 0,
           "why": "input() returns the string '15'. Python can’t add a str and an int, so you need int(age) + 1.",
-          "mis": "Forgetting that input() returns text."
+          "mis": "Forgetting that input() returns text.",
+          "hint": "What type of value does input() always give back?"
         },
         {
           "type": "short",
@@ -901,7 +932,8 @@
             ]
           ],
           "why": "One operator stores, the other tests. Mixing them up is one of the most common bugs.",
-          "mis": "Using = inside an if condition."
+          "mis": "Using = inside an if condition.",
+          "hint": "One of them stores a value. The other one asks a question."
         },
         {
           "type": "num",
@@ -911,7 +943,8 @@
           "code": "t = 18\nif t > 25:\n    print(1)\nelif t > 15:\n    print(2)\nelse:\n    print(3)",
           "a": 2,
           "why": "18 > 25 is False, so Python checks the elif: 18 > 15 is True, so it prints 2 and skips the else.",
-          "mis": "Thinking more than one branch can run."
+          "mis": "Thinking more than one branch can run.",
+          "hint": "Check each condition from the top. Only the first branch that is True runs."
         },
         {
           "type": "num",
@@ -921,9 +954,11 @@
           "code": "x = 10\ny = 3\nif x > 5 and y > 5:\n    z = 1\nelif x > 5 or y > 5:\n    z = 2\nelse:\n    z = 3\nprint(z + x // y)",
           "a": 5,
           "why": "The first test needs both, and y > 5 is False. The elif needs either, and x > 5 is True, so z = 2. x // y is integer division: 10 // 3 = 3. 2 + 3 = 5.",
-          "mis": "Mixing up and/or, or treating // as normal division."
+          "mis": "Mixing up and/or, or treating // as normal division.",
+          "hint": "“and” needs both conditions to be True; “or” needs only one. // divides and drops the remainder."
         }
-      ]
+      ],
+      "simple": "A variable is a named box that stores a value. Every value has a type, like a whole number, a decimal or text. An if statement lets the program choose what to do. Only the first choice that is true runs."
     },
     {
       "id": "g11-math-quadratics",
@@ -1027,7 +1062,8 @@
           ],
           "a": 0,
           "why": "In a(x − h)² + k, h = 5 and k = 1.",
-          "mis": "Flipping the sign of h: (x − 5) means h = +5."
+          "mis": "Flipping the sign of h: (x − 5) means h = +5.",
+          "hint": "In y = a(x − h)² + k the vertex is (h, k). Watch the sign inside the brackets."
         },
         {
           "type": "mcq",
@@ -1041,7 +1077,8 @@
             "It’s a straight line"
           ],
           "a": 0,
-          "why": "a = −2 is negative, so the parabola opens downward."
+          "why": "a = −2 is negative, so the parabola opens downward.",
+          "hint": "Look at the sign of the number in front of x²."
         },
         {
           "type": "mcq",
@@ -1056,7 +1093,8 @@
           ],
           "a": 0,
           "why": "x² − x − 12 = (x − 4)(x + 3), so x = 4 or x = −3.",
-          "mis": "Taking the numbers inside the brackets as the zeros, without changing their sign."
+          "mis": "Taking the numbers inside the brackets as the zeros, without changing their sign.",
+          "hint": "Find two numbers that multiply to −12 and add to −1."
         },
         {
           "type": "num",
@@ -1065,7 +1103,8 @@
           "q": "What is the discriminant of 2x² + 3x − 5 = 0?",
           "a": 49,
           "why": "D = 3² − 4(2)(−5) = 9 + 40 = 49.",
-          "mis": "Losing the negative sign on c, giving 9 − 40."
+          "mis": "Losing the negative sign on c, giving 9 − 40.",
+          "hint": "Use b² − 4ac with a = 2, b = 3 and c = −5. Be careful with the negative c."
         },
         {
           "type": "short",
@@ -1095,7 +1134,8 @@
             ]
           ],
           "why": "A negative discriminant means the quadratic formula would need the square root of a negative number, so there are no real solutions.",
-          "mis": "Mixing up a negative discriminant with negative roots."
+          "mis": "Mixing up a negative discriminant with negative roots.",
+          "hint": "A negative discriminant would mean taking the square root of a negative number."
         },
         {
           "type": "num",
@@ -1105,9 +1145,11 @@
           "a": 4,
           "unit": "s",
           "why": "Set h = 0: −5t(t − 4) = 0, so t = 0 (launch) or t = 4 (landing).",
-          "mis": "Giving t = 2, which is when it reaches the top."
+          "mis": "Giving t = 2, which is when it reaches the top.",
+          "hint": "The ball lands when h = 0. Try factoring out −5t."
         }
-      ]
+      ],
+      "simple": "A quadratic has an x² in it. Its graph is a U shape called a parabola. The vertex is the turning point at the top or bottom. The zeros are where the graph crosses the x-axis."
     },
     {
       "id": "g11-phys-circuits",
@@ -1220,7 +1262,8 @@
           ],
           "a": 0,
           "why": "An ammeter measures current, the rate of charge flow, in amperes (A). It is connected in series so the current flows through it.",
-          "mis": "Confusing the ammeter with the voltmeter."
+          "mis": "Confusing the ammeter with the voltmeter.",
+          "hint": "The name is a clue: “amm” is short for amperes."
         },
         {
           "type": "mcq",
@@ -1235,7 +1278,8 @@
           ],
           "a": 0,
           "why": "Voltage is energy per unit charge (1 V = 1 J/C): the push. Charge per second is current: the flow.",
-          "mis": "Mixing up voltage (energy per charge, the push) with current (charge per second, the flow)."
+          "mis": "Mixing up voltage (energy per charge, the push) with current (charge per second, the flow).",
+          "hint": "Voltage is measured in volts, and 1 volt is 1 joule per coulomb."
         },
         {
           "type": "num",
@@ -1245,7 +1289,8 @@
           "a": 3,
           "unit": "A",
           "why": "I = V / R = 9 / 3 = 3 A.",
-          "mis": "Multiplying V × R instead of dividing."
+          "mis": "Multiplying V × R instead of dividing.",
+          "hint": "Rearrange V = IR to get I on its own."
         },
         {
           "type": "mcq",
@@ -1260,7 +1305,8 @@
           ],
           "a": 0,
           "why": "A series circuit has only one path, so the same current flows through every component.",
-          "mis": "Thinking current gets used up as it passes through components."
+          "mis": "Thinking current gets used up as it passes through components.",
+          "hint": "A series circuit has only one path for the charge to follow."
         },
         {
           "type": "short",
@@ -1286,7 +1332,8 @@
             ]
           ],
           "why": "Voltage is the cause (energy per charge). Current is the result (charge flowing per second).",
-          "mis": "Using “voltage” and “current” as if they mean the same thing."
+          "mis": "Using “voltage” and “current” as if they mean the same thing.",
+          "hint": "Think of the water-pipe picture: one is the pressure, the other is the flow."
         },
         {
           "type": "num",
@@ -1296,9 +1343,11 @@
           "a": 4,
           "unit": "A",
           "why": "Each branch has the full 12 V, so each carries 12 / 6 = 2 A. Branch currents add: 2 + 2 = 4 A. (Equivalently, R_total = 3 Ω and 12 / 3 = 4 A.)",
-          "mis": "Adding parallel resistances like series ones (12 Ω), which gives 1 A."
+          "mis": "Adding parallel resistances like series ones (12 Ω), which gives 1 A.",
+          "hint": "Each branch gets the full 12 V. Find the current in one branch, then add the branches together."
         }
-      ]
+      ],
+      "simple": "Voltage is the push from the battery. Current is how much charge flows past a point each second. Resistance slows the flow down. The three are linked by V = IR."
     },
     {
       "id": "g11-phys-forces",
@@ -1400,7 +1449,8 @@
             "The law of gravitation"
           ],
           "a": 0,
-          "why": "Passengers’ bodies keep moving forward because of inertia while the bus slows down."
+          "why": "Passengers’ bodies keep moving forward because of inertia while the bus slows down.",
+          "hint": "Which law is about objects resisting a change in their motion?"
         },
         {
           "type": "num",
@@ -1409,7 +1459,8 @@
           "q": "What net force is needed to accelerate a 50 kg crate at 3 m/s², in N?",
           "a": 150,
           "unit": "N",
-          "why": "F = ma = 50 × 3 = 150 N."
+          "why": "F = ma = 50 × 3 = 150 N.",
+          "hint": "Use F = ma."
         },
         {
           "type": "num",
@@ -1419,7 +1470,8 @@
           "a": 7,
           "unit": "m/s²",
           "why": "Net force = 20 − 6 = 14 N. a = 14 / 2 = 7 m/s².",
-          "mis": "Using the applied force instead of the net force."
+          "mis": "Using the applied force instead of the net force.",
+          "hint": "Find the net force first by taking away the friction, then use a = F ÷ m."
         },
         {
           "type": "mcq",
@@ -1434,7 +1486,8 @@
           ],
           "a": 0,
           "why": "Third law: the forces are equal and opposite. The car accelerates more because it has less mass (second law).",
-          "mis": "Thinking the bigger object exerts a bigger force."
+          "mis": "Thinking the bigger object exerts a bigger force.",
+          "hint": "Newton’s third law is about pairs of forces. How do the sizes in a pair compare?"
         },
         {
           "type": "short",
@@ -1456,7 +1509,8 @@
             ]
           ],
           "why": "Cancelling only applies to forces on the same object. An action–reaction pair always acts on two different objects.",
-          "mis": "Treating an action–reaction pair like balanced forces on one object."
+          "mis": "Treating an action–reaction pair like balanced forces on one object.",
+          "hint": "Ask yourself which object each force is acting on."
         },
         {
           "type": "num",
@@ -1466,9 +1520,11 @@
           "a": 100,
           "unit": "N",
           "why": "a = (20 − 0) / 0.1 = 200 m/s². F = ma = 0.5 × 200 = 100 N.",
-          "mis": "Forgetting to work out the acceleration first."
+          "mis": "Forgetting to work out the acceleration first.",
+          "hint": "Work out the acceleration first: change in velocity ÷ time."
         }
-      ]
+      ],
+      "simple": "Things keep doing what they are doing unless a force changes it. A bigger force gives a bigger acceleration. Heavier things need more force to speed up. Every push comes with an equal push back."
     },
     {
       "id": "g11-chem-stoich",
@@ -1565,7 +1621,8 @@
           "q": "What is the molar mass of NaCl, in g/mol? (Na = 22.99, Cl = 35.45)",
           "a": 58.44,
           "unit": "g/mol",
-          "why": "22.99 + 35.45 = 58.44 g/mol."
+          "why": "22.99 + 35.45 = 58.44 g/mol.",
+          "hint": "Add the molar mass of one Na to the molar mass of one Cl."
         },
         {
           "type": "num",
@@ -1575,7 +1632,8 @@
           "a": 2,
           "unit": "mol",
           "why": "n = m / M = 36.04 / 18.02 = 2.00 mol.",
-          "mis": "Multiplying by the molar mass instead of dividing."
+          "mis": "Multiplying by the molar mass instead of dividing.",
+          "hint": "Moles = mass ÷ molar mass."
         },
         {
           "type": "mcq",
@@ -1590,7 +1648,8 @@
           ],
           "a": 0,
           "why": "The ratio Mg : MgO is 2 : 2 (1 : 1), so 3 mol Mg makes 3 mol MgO.",
-          "mis": "Using the wrong pair of coefficients from the equation."
+          "mis": "Using the wrong pair of coefficients from the equation.",
+          "hint": "Compare the numbers in front of Mg and MgO in the equation."
         },
         {
           "type": "mcq",
@@ -1605,7 +1664,8 @@
           ],
           "a": 0,
           "why": "2 mol of O₂ would need 4 mol of H₂, but there are only 3. H₂ runs out first, even though there are more moles of it.",
-          "mis": "Choosing the reactant with fewer moles instead of comparing with the mole ratio."
+          "mis": "Choosing the reactant with fewer moles instead of comparing with the mole ratio.",
+          "hint": "Work out how much H₂ the 2 mol of O₂ would need, using the 2 : 1 ratio."
         },
         {
           "type": "short",
@@ -1622,7 +1682,8 @@
             ]
           ],
           "why": "Equal masses can be very different numbers of moles, and the equation may need more of one reactant than another.",
-          "mis": "Comparing grams directly instead of moles."
+          "mis": "Comparing grams directly instead of moles.",
+          "hint": "Reactions use up reactants in mole ratios. What does that mean for comparing grams?"
         },
         {
           "type": "num",
@@ -1633,9 +1694,11 @@
           "tol": 0.02,
           "unit": "g",
           "why": "n(CH₄) = 16.0 / 16.04 = 0.998 mol. Ratio CH₄ : CO₂ = 1 : 1, so 0.998 mol CO₂. Mass = 0.998 × 44.01 = 43.9 g.",
-          "mis": "Skipping the conversion to moles and using grams in the ratio."
+          "mis": "Skipping the conversion to moles and using grams in the ratio.",
+          "hint": "Change grams of CH₄ into moles, use the 1 : 1 ratio, then change moles of CO₂ back into grams."
         }
-      ]
+      ],
+      "simple": "Atoms are far too small to count one by one. So chemists count them in big groups called moles. The numbers in a balanced equation tell you how many moles react. The reactant that runs out first decides how much you can make."
     },
     {
       "id": "g11-bio-genetics",
@@ -1737,7 +1800,8 @@
             "AA and aa"
           ],
           "a": 0,
-          "why": "Heterozygous means two different alleles."
+          "why": "Heterozygous means two different alleles.",
+          "hint": "“Hetero” means different."
         },
         {
           "type": "mcq",
@@ -1751,7 +1815,8 @@
             "Any genotype"
           ],
           "a": 0,
-          "why": "Any dominant allele would mask it, so both alleles must be recessive."
+          "why": "Any dominant allele would mask it, so both alleles must be recessive.",
+          "hint": "A dominant allele would hide the trait, so how many recessive alleles are needed?"
         },
         {
           "type": "num",
@@ -1760,7 +1825,8 @@
           "q": "Cross Aa × aa. What percentage of offspring are expected to show the recessive trait?",
           "a": 50,
           "unit": "%",
-          "why": "The boxes are Aa, Aa, aa, aa, so 2 of 4 (50%) are aa."
+          "why": "The boxes are Aa, Aa, aa, aa, so 2 of 4 (50%) are aa.",
+          "hint": "Draw a 2 × 2 Punnett square and count the boxes with aa."
         },
         {
           "type": "mcq",
@@ -1774,7 +1840,8 @@
             "1 BB : 2 Bb : 1 bb"
           ],
           "a": 0,
-          "why": "Every offspring gets B from one parent and b from the other."
+          "why": "Every offspring gets B from one parent and b from the other.",
+          "hint": "Every child gets one allele from each parent. What can each parent pass on?"
         },
         {
           "type": "short",
@@ -1801,7 +1868,8 @@
             ]
           ],
           "why": "Dominance describes how alleles interact in one person, not how frequent an allele is.",
-          "mis": "Equating dominant with common."
+          "mis": "Equating dominant with common.",
+          "hint": "Dominance is about what shows in one person, not about how many people have the allele."
         },
         {
           "type": "num",
@@ -1811,9 +1879,11 @@
           "a": 50,
           "unit": "%",
           "why": "Ff × Ff gives FF, Ff, Ff, ff. Carriers are Ff: 2 of 4 = 50%.",
-          "mis": "Counting all unaffected children (75%) instead of only carriers."
+          "mis": "Counting all unaffected children (75%) instead of only carriers.",
+          "hint": "Fill in the Punnett square, then count only the Ff boxes."
         }
-      ]
+      ],
+      "simple": "You get one copy of each gene from each parent. The copies can be different versions, called alleles. A dominant allele shows even if you have only one copy. A recessive one shows only if you have two copies."
     },
     {
       "id": "g11-cs-loops",
@@ -1917,7 +1987,8 @@
           ],
           "a": 0,
           "why": "Indexing starts at 0, so index 1 is the second item.",
-          "mis": "Counting list positions from 1 instead of 0."
+          "mis": "Counting list positions from 1 instead of 0.",
+          "hint": "Python counts list positions from 0."
         },
         {
           "type": "num",
@@ -1926,7 +1997,8 @@
           "q": "How many times does `for i in range(3, 10)` run?",
           "a": 7,
           "why": "It runs for 3, 4, 5, 6, 7, 8, 9: that’s 10 − 3 = 7 times.",
-          "mis": "Including the stop value."
+          "mis": "Including the stop value.",
+          "hint": "range stops just before the second number. Try subtracting."
         },
         {
           "type": "num",
@@ -1935,7 +2007,8 @@
           "q": "What number does this print?",
           "code": "total = 0\nfor n in [2, 4, 6]:\n    total += n * 2\nprint(total)",
           "a": 24,
-          "why": "Each item is doubled and added: 4 + 8 + 12 = 24."
+          "why": "Each item is doubled and added: 4 + 8 + 12 = 24.",
+          "hint": "Double each number in the list, then add the results."
         },
         {
           "type": "mcq",
@@ -1951,7 +2024,8 @@
           ],
           "a": 0,
           "why": "x goes 1 → 3 → 9 → 27. When x is 27, x < 20 is False, so the loop stops and prints 27.",
-          "mis": "Stopping one step early: the condition is checked before each pass."
+          "mis": "Stopping one step early: the condition is checked before each pass.",
+          "hint": "Trace x one step at a time: 1, then 3, then… Stop when the condition becomes False."
         },
         {
           "type": "short",
@@ -1981,7 +2055,8 @@
             ]
           ],
           "why": "A while loop only stops when its condition turns False, so the loop body must move it toward False.",
-          "mis": "Forgetting to update the loop variable."
+          "mis": "Forgetting to update the loop variable.",
+          "hint": "What has to happen to the condition for the loop to stop?"
         },
         {
           "type": "num",
@@ -1991,9 +2066,11 @@
           "code": "nums = [3, 7, 1, 9, 4]\nbest = nums[0]\nfor n in nums:\n    if n > best:\n        best = n\nprint(nums.index(best))",
           "a": 3,
           "why": "The loop finds the largest value, 9. nums.index(9) gives its position: 3 (counting from 0).",
-          "mis": "Printing the value 9 instead of its index, or counting from 1."
+          "mis": "Printing the value 9 instead of its index, or counting from 1.",
+          "hint": "First find the biggest number, then count its position starting from 0."
         }
-      ]
+      ],
+      "simple": "A loop repeats code so you don’t have to write it again. A for loop repeats a set number of times. A while loop repeats until a condition becomes false. A list holds many values, and Python counts its positions from 0."
     },
     {
       "id": "g12-math-derivatives",
@@ -2097,7 +2174,8 @@
           ],
           "a": 0,
           "why": "Multiply by the power (4 × 3 = 12) and reduce the power by one (x²).",
-          "mis": "Forgetting to multiply the coefficient by the power."
+          "mis": "Forgetting to multiply the coefficient by the power.",
+          "hint": "Multiply by the power, then reduce the power by one."
         },
         {
           "type": "mcq",
@@ -2112,7 +2190,8 @@
           ],
           "a": 0,
           "why": "f′(2) is the instantaneous rate of change: the slope of the tangent at x = 2.",
-          "mis": "Confusing f′(2) with f(2)."
+          "mis": "Confusing f′(2) with f(2).",
+          "hint": "A derivative at a point is a slope at that point."
         },
         {
           "type": "num",
@@ -2120,7 +2199,8 @@
           "c": "Power rule",
           "q": "If f(x) = 2x³ − 5x + 1, what is f′(2)?",
           "a": 19,
-          "why": "f′(x) = 6x² − 5, so f′(2) = 24 − 5 = 19."
+          "why": "f′(x) = 6x² − 5, so f′(2) = 24 − 5 = 19.",
+          "hint": "Differentiate each term with the power rule, then put in x = 2."
         },
         {
           "type": "num",
@@ -2129,7 +2209,8 @@
           "q": "What is the average rate of change of f(x) = x² from x = 1 to x = 4?",
           "a": 5,
           "why": "(f(4) − f(1)) / (4 − 1) = (16 − 1) / 3 = 5.",
-          "mis": "Using the derivative at one point instead of the slope between two points."
+          "mis": "Using the derivative at one point instead of the slope between two points.",
+          "hint": "Work out (f(4) − f(1)) ÷ (4 − 1)."
         },
         {
           "type": "short",
@@ -2153,7 +2234,8 @@
               "not changing"
             ]
           ],
-          "why": "The derivative is the tangent’s slope; zero slope means a horizontal tangent."
+          "why": "The derivative is the tangent’s slope; zero slope means a horizontal tangent.",
+          "hint": "The derivative is the slope of the tangent. What does a tangent with slope 0 look like?"
         },
         {
           "type": "num",
@@ -2162,9 +2244,11 @@
           "q": "The tangent to f(x) = x³ at x = 1 is y = mx + b. What is b?",
           "a": -2,
           "why": "f′(x) = 3x², so m = 3. The point is (1, 1). y − 1 = 3(x − 1) gives y = 3x − 2, so b = −2.",
-          "mis": "Using the slope but forgetting to substitute the point."
+          "mis": "Using the slope but forgetting to substitute the point.",
+          "hint": "Find the slope with f′(1), find the point (1, f(1)), then write the line as y = mx + b."
         }
-      ]
+      ],
+      "simple": "A derivative tells you how fast something is changing at one moment. On a graph, it is the slope of the curve at one point. For a power of x, bring the power down in front and take one off the power."
     },
     {
       "id": "g12-phys-momentum",
@@ -2261,7 +2345,8 @@
           "q": "What is the momentum of a 0.15 kg ball moving at 40 m/s, in kg·m/s?",
           "a": 6,
           "unit": "kg·m/s",
-          "why": "p = mv = 0.15 × 40 = 6 kg·m/s."
+          "why": "p = mv = 0.15 × 40 = 6 kg·m/s.",
+          "hint": "Use p = mv."
         },
         {
           "type": "mcq",
@@ -2275,7 +2360,8 @@
             "Force divided by time"
           ],
           "a": 0,
-          "why": "J = FΔt = Δp: impulse equals the change in momentum."
+          "why": "J = FΔt = Δp: impulse equals the change in momentum.",
+          "hint": "Impulse is force × time. What does a force acting over time do to momentum?"
         },
         {
           "type": "num",
@@ -2284,7 +2370,8 @@
           "q": "A 60 kg skater’s speed changes from 0 to 5 m/s in 2 s. What is the average net force, in N?",
           "a": 150,
           "unit": "N",
-          "why": "Δp = 60 × 5 = 300 kg·m/s. F = Δp / Δt = 300 / 2 = 150 N."
+          "why": "Δp = 60 × 5 = 300 kg·m/s. F = Δp / Δt = 300 / 2 = 150 N.",
+          "hint": "Find the change in momentum first, then divide by the time."
         },
         {
           "type": "num",
@@ -2294,7 +2381,8 @@
           "a": 2,
           "unit": "m/s",
           "why": "Momentum before = 4 × 5 = 20 kg·m/s. After: 20 = (4 + 6)v, so v = 2 m/s.",
-          "mis": "Forgetting that the combined mass moves together after sticking."
+          "mis": "Forgetting that the combined mass moves together after sticking.",
+          "hint": "Total momentum before equals total momentum after. Once they stick, add the masses."
         },
         {
           "type": "short",
@@ -2317,7 +2405,8 @@
               "lower"
             ]
           ],
-          "why": "Impulse FΔt equals your fixed change in momentum; increase Δt and F must drop."
+          "why": "Impulse FΔt equals your fixed change in momentum; increase Δt and F must drop.",
+          "hint": "Your change in momentum is the same either way. What changes when you bend your knees?"
         },
         {
           "type": "num",
@@ -2327,9 +2416,11 @@
           "a": 5,
           "unit": "m/s",
           "why": "Total momentum starts at 0. Bullet: 0.05 × 400 = 20 kg·m/s, so the rifle has −20 kg·m/s. v = 20 / 4 = 5 m/s backward.",
-          "mis": "Leaving the bullet’s mass in grams instead of converting to kg."
+          "mis": "Leaving the bullet’s mass in grams instead of converting to kg.",
+          "hint": "The total momentum starts at zero. Change 50 g into kilograms first."
         }
-      ]
+      ],
+      "simple": "Momentum is mass times velocity. Heavy or fast things have lots of it. In a collision, the total momentum stays the same. Stopping more slowly means a smaller force."
     },
     {
       "id": "g12-chem-acids",
@@ -2432,7 +2523,8 @@
           ],
           "a": 0,
           "why": "Bases accept H⁺ (protons); acids donate them.",
-          "mis": "Swapping donor and acceptor."
+          "mis": "Swapping donor and acceptor.",
+          "hint": "Acids give protons away. What do bases do with them?"
         },
         {
           "type": "mcq",
@@ -2446,7 +2538,8 @@
             "12"
           ],
           "a": 0,
-          "why": "Lower pH means more H⁺, so 2 is the most acidic."
+          "why": "Lower pH means more H⁺, so 2 is the most acidic.",
+          "hint": "A lower pH means more H⁺ ions."
         },
         {
           "type": "num",
@@ -2454,7 +2547,8 @@
           "c": "pH scale",
           "q": "What is the pH of a solution with [H⁺] = 1 × 10⁻⁵ mol/L?",
           "a": 5,
-          "why": "pH = −log(10⁻⁵) = 5."
+          "why": "pH = −log(10⁻⁵) = 5.",
+          "hint": "pH = −log[H⁺]. For 1 × 10⁻ⁿ, the pH is n."
         },
         {
           "type": "num",
@@ -2463,7 +2557,8 @@
           "q": "How many times more H⁺ does a solution at pH 3 have than one at pH 5?",
           "a": 100,
           "why": "Each pH unit is a factor of 10, and 2 units = 10 × 10 = 100 times.",
-          "mis": "Treating the pH scale as linear (answering 2)."
+          "mis": "Treating the pH scale as linear (answering 2).",
+          "hint": "Each step of 1 on the pH scale is a factor of 10."
         },
         {
           "type": "short",
@@ -2491,7 +2586,8 @@
             ]
           ],
           "why": "Strength is about how completely it ionizes; concentration is about how much is present.",
-          "mis": "Using “strong” and “concentrated” as if they mean the same thing."
+          "mis": "Using “strong” and “concentrated” as if they mean the same thing.",
+          "hint": "One word is about how completely the acid breaks apart in water. The other is about how much is dissolved."
         },
         {
           "type": "num",
@@ -2500,9 +2596,11 @@
           "q": "The pOH of a solution is 3. What is its pH?",
           "a": 11,
           "why": "pH + pOH = 14, so pH = 14 − 3 = 11.",
-          "mis": "Treating pOH as if it were pH."
+          "mis": "Treating pOH as if it were pH.",
+          "hint": "At 25 °C, pH + pOH = 14."
         }
-      ]
+      ],
+      "simple": "Acids give away hydrogen ions. Bases take them in. The pH scale shows how acidic something is. Lower numbers are more acidic, and each step on the scale is ten times stronger."
     },
     {
       "id": "g12-bio-protein",
@@ -2605,7 +2703,8 @@
             "Guanine"
           ],
           "a": 0,
-          "why": "RNA uses uracil in place of thymine."
+          "why": "RNA uses uracil in place of thymine.",
+          "hint": "RNA swaps out one of DNA’s four bases."
         },
         {
           "type": "mcq",
@@ -2619,7 +2718,8 @@
             "4"
           ],
           "a": 0,
-          "why": "A codon is a triplet: three bases code for one amino acid."
+          "why": "A codon is a triplet: three bases code for one amino acid.",
+          "hint": "Codons are often called triplets."
         },
         {
           "type": "mcq",
@@ -2634,7 +2734,8 @@
           ],
           "a": 0,
           "why": "Each daughter molecule is half old (template) strand and half new strand.",
-          "mis": "Thinking “semi” means only half the DNA is copied."
+          "mis": "Thinking “semi” means only half the DNA is copied.",
+          "hint": "Think about what happens to the two original strands when DNA is copied."
         },
         {
           "type": "mcq",
@@ -2649,7 +2750,8 @@
           ],
           "a": 0,
           "why": "A→U, G→C, C→G, so the mRNA is UCG.",
-          "mis": "Pairing A with T in RNA instead of U."
+          "mis": "Pairing A with T in RNA instead of U.",
+          "hint": "Pair each base, remembering that RNA uses U instead of T."
         },
         {
           "type": "short",
@@ -2669,7 +2771,8 @@
             ]
           ],
           "why": "Each tRNA brings one amino acid and reads the codon with its anticodon, so the amino acids join in the right order.",
-          "mis": "Mixing up tRNA (carries amino acids) with mRNA (carries the code)."
+          "mis": "Mixing up tRNA (carries amino acids) with mRNA (carries the code).",
+          "hint": "The “t” stands for transfer. What does it transfer to the ribosome?"
         },
         {
           "type": "num",
@@ -2678,9 +2781,11 @@
           "q": "An mRNA has 300 bases from the start codon to just before the stop codon. How many amino acids does it code for?",
           "a": 100,
           "why": "Each codon is 3 bases: 300 / 3 = 100 codons, so 100 amino acids.",
-          "mis": "Forgetting that one amino acid needs three bases."
+          "mis": "Forgetting that one amino acid needs three bases.",
+          "hint": "How many bases make one codon, and how many amino acids does one codon stand for?"
         }
-      ]
+      ],
+      "simple": "DNA is the cell’s instruction book. To use a gene, the cell copies it into mRNA. Ribosomes read the mRNA three letters at a time. Each set of three letters adds one amino acid to a protein."
     },
     {
       "id": "g12-cs-algorithms",
@@ -2782,7 +2887,8 @@
             "O(n²)"
           ],
           "a": 0,
-          "why": "log n grows very slowly: doubling n adds just one step."
+          "why": "log n grows very slowly: doubling n adds just one step.",
+          "hint": "Think about what happens to each one when n doubles."
         },
         {
           "type": "mcq",
@@ -2796,7 +2902,8 @@
             "Stored in a linked list"
           ],
           "a": 0,
-          "why": "It relies on order to discard half the list each step."
+          "why": "It relies on order to discard half the list each step.",
+          "hint": "Binary search throws away half the list each step. How does it know which half?"
         },
         {
           "type": "num",
@@ -2806,7 +2913,8 @@
           "a": 10,
           "tolAbs": 1,
           "why": "log₂(1024) = 10, because 2¹⁰ = 1024. (Counting the final check, 11 is also fine.)",
-          "mis": "Dividing by 2 once (512) instead of counting how many halvings it takes."
+          "mis": "Dividing by 2 once (512) instead of counting how many halvings it takes.",
+          "hint": "How many times can you halve 1024 before you reach 1?"
         },
         {
           "type": "mcq",
@@ -2820,7 +2928,8 @@
             "Insertion sort"
           ],
           "a": 0,
-          "why": "Merge sort splits the list log n times and does O(n) work merging at each level."
+          "why": "Merge sort splits the list log n times and does O(n) work merging at each level.",
+          "hint": "Which algorithm splits the list in half, sorts each half and merges them?"
         },
         {
           "type": "short",
@@ -2846,7 +2955,8 @@
           ],
           "need": 1,
           "why": "For O(n²), the work scales with the square of n: (2n)² = 4n².",
-          "mis": "Assuming every algorithm scales linearly (answering 2 seconds)."
+          "mis": "Assuming every algorithm scales linearly (answering 2 seconds).",
+          "hint": "If n doubles, what happens to n²?"
         },
         {
           "type": "num",
@@ -2855,9 +2965,11 @@
           "q": "An O(n) algorithm processes 500 items in 2 ms. Roughly how many ms will 5,000 items take?",
           "a": 20,
           "unit": "ms",
-          "why": "Linear: 10× the items means 10× the time, so 20 ms."
+          "why": "Linear: 10× the items means 10× the time, so 20 ms.",
+          "hint": "Linear means the time grows in step with n. How many times bigger is 5,000 than 500?"
         }
-      ]
+      ],
+      "simple": "An algorithm is a list of steps that solves a problem. Some algorithms are much faster than others when there is a lot of data. Big-O describes how the work grows as the data grows."
     }
   ]
 }

@@ -1,5 +1,5 @@
 // ════════════════════════ Session (not persisted) ════════════════════════
-const V = { subject: null, grade: null, exShown: {}, checkOrder: {}, checkDone: {}, tailored: {}, tailoring: false, alt: {}, deck: null, quiz: null, busy: false, matDraft: null };
+const V = { subject: null, grade: null, step: {}, simple: {}, simplifying: null, exShown: {}, checkOrder: {}, checkDone: {}, tailored: {}, tailoring: false, alt: {}, deck: null, quiz: null, busy: false, matDraft: null };
 
 // ════════════════════════ Shell ════════════════════════
 const VIEWS = ['home', 'subjects', 'tutor', 'flashcards', 'practice', 'progress', 'preferences'];
@@ -76,7 +76,7 @@ function viewOnboarding() {
       <article class="card sample-card"><h2>Explore with a sample student</h2><p>Meet Maya, in Grade 11. She has four sample assessments on file, so you can see straight away how SmartStudy adapts.</p>
         <ul><li>Struggled with limiting reagents in Chemistry</li><li>Mixed up the discriminant in Quadratics</li><li>Aced Genetics</li></ul>
         <div><button class="btn" data-act="use-sample">Explore as Maya ${ICON.arrow}</button></div><p class="fine">Sample history is labelled throughout. You can reset or start your own profile any time.</p></article>
-      <form class="card" id="onb-form"><h2 style="margin-bottom:18px">Or set up your own profile</h2>${profileFields(p)}<button class="btn" type="submit">Start learning ${ICON.arrow}</button></form>
+      <form class="card" id="onb-form"><h2 style="margin-bottom:18px">Or set up your own profile</h2>${profileFields(p)}${supportsFields()}<button class="btn" type="submit">Start learning ${ICON.arrow}</button></form>
     </div></section>`;
 }
 
@@ -102,7 +102,7 @@ VIEW_FN.home = function () {
   </section>
   <div class="grid-2">
     <article class="card"><h2 style="margin-bottom:8px">Recommended next</h2>
-      ${recs.slice(0, 3).map(r => `<div class="rec"><span class="ico ${r.kind === 'review' ? 'coral' : r.kind === 'new' ? 'teal' : ''}">${r.kind === 'review' ? ICON.flag : r.kind === 'new' ? ICON.star : ICON.quiz}</span><div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><div class="row">${r.kind === 'practice' ? `<button class="btn sm" data-act="open" data-id="${r.topicId}" data-view="practice">Practise</button>` : `<button class="btn sm" data-act="open" data-id="${r.topicId}">Open lesson</button>`}${r.kind === 'review' ? `<button class="btn sm ghost" data-act="open" data-id="${r.topicId}" data-view="flashcards">Flashcards</button>` : ''}</div></div></div>`).join('') || '<p class="empty">Nothing to recommend yet.</p>'}
+      ${resumeCard()}${recs.slice(0, S.ui.quiz ? 2 : 3).map(r => `<div class="rec"><span class="ico ${r.kind === 'review' ? 'coral' : r.kind === 'new' ? 'teal' : ''}">${r.kind === 'review' ? ICON.flag : r.kind === 'new' ? ICON.star : ICON.quiz}</span><div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><div class="row">${r.kind === 'practice' ? `<button class="btn sm" data-act="open" data-id="${r.topicId}" data-view="practice">Practise</button>` : `<button class="btn sm" data-act="open" data-id="${r.topicId}">Open lesson</button>`}${r.kind === 'review' ? `<button class="btn sm ghost" data-act="open" data-id="${r.topicId}" data-view="flashcards">Flashcards</button>` : ''}</div></div></div>`).join('') || '<p class="empty">Nothing to recommend yet.</p>'}
     </article>
     <article class="card"><h2 style="margin-bottom:16px">Strengths and focus areas</h2>
       <div class="cols">
@@ -114,6 +114,10 @@ VIEW_FN.home = function () {
   <section style="margin:28px 0"><div class="sec-head"><h2>Your subjects</h2><a href="#subjects">All topics</a></div><div class="subjects">${SUBJECTS.map(s => subjectCard(s)).join('')}</div></section>
   <article class="card"><h2 style="margin-bottom:6px">Recent activity</h2>${acts.length ? `<ul class="act-list">${acts.map(a => `<li><span class="ico">${actIcon[a.type] || ICON.learn}</span><div><b>${esc(shortTitle(T(a.topicId) || { title: 'Topic' }))}</b><div class="fine">${esc(a.detail || '')}</div></div><span class="when">${ago(a.at)}</span></li>`).join('')}</ul>` : `<p class="empty">Your lessons, flashcards and assessments will show up here.</p>`}</article>`;
 };
+function resumeCard() {
+  const q = S.ui.quiz, t = q && T(q.topicId); if (!t) return '';
+  return `<div class="rec"><span class="ico teal">${ICON.quiz}</span><div><h3>Finish your practice set</h3><p>${esc(shortTitle(t))}: you’re on question ${Math.min(q.i + 1, q.qs.length)} of ${q.qs.length}. Your place was saved.</p><div class="row"><button class="btn sm" data-act="open" data-id="${t.id}" data-view="practice">Carry on</button></div></div></div>`;
+}
 function subjectCard(s, pressed) {
   const st = subjectStats(s.id), n = TOPICS.filter(t => t.subject === s.id).length;
   return `<button class="subj s-${s.id}" data-act="pick-subject" data-id="${s.id}" ${pressed != null ? `aria-pressed="${pressed}"` : ''}><span class="subj-ico">${ICON[s.id]}</span><span class="subj-name">${s.name}</span><span class="subj-blurb">${s.blurb}</span><span class="subj-meta">${st.n ? `${st.avg}% mastery · ${st.n} assessed` : `${n} topics`}</span></button>`;
@@ -136,8 +140,8 @@ VIEW_FN.tutor = function () {
   logActivity('lesson', t.id, 'Opened the lesson'); save();
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="#subjects" data-act="pick-subject" data-id="${s.id}">${s.name}</a><span aria-hidden="true">/</span><span>Grade ${t.grade}</span></nav>
   <header class="lesson-head"><div><h1>${esc(t.title)}</h1>
-    <p class="tailor">Tailored for you: <span class="chip">${nameOf(STYLES, p.style)}</span><span class="chip">${nameOf(PERSONAS, p.personality)}</span><span class="chip">${nameOf(PACES, p.pace)}</span><a href="#preferences">Change</a></p></div>
-    <div class="row">${AI.live() ? `<button class="btn ghost" data-act="tailor" ${V.tailoring ? 'disabled' : ''}>${V.tailoring ? '<span class="spin"></span> Tailoring…' : ICON.spark + ' Tailor with Claude'}</button>` : ''}<button class="btn teal" data-act="go" data-view="flashcards">${ICON.cards} Flashcards</button><button class="btn" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></header>
+    <p class="tailor">Tailored for you: <span class="chip">${nameOf(STYLES, p.style)}</span><span class="chip">${nameOf(PERSONAS, p.personality)}</span><span class="chip">${nameOf(PACES, p.pace)}</span>${supportNames().map(n => `<span class="chip sup">${n}</span>`).join('')}<a href="#preferences">Change</a></p></div>
+    <div class="row">${A11Y.focus ? '' : listenBtn('#lesson', 'the whole lesson').replace('<span>Listen</span>', '<span>Listen to lesson</span>')}${AI.live() ? `<button class="btn ghost" data-act="tailor" ${V.tailoring ? 'disabled' : ''}>${V.tailoring ? '<span class="spin"></span> Tailoring…' : ICON.spark + ' Tailor with Claude'}</button>` : ''}<button class="btn teal" data-act="go" data-view="flashcards">${ICON.cards} Flashcards</button><button class="btn" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></header>
   <div class="tutor-grid"><article class="lesson" id="lesson">${lessonHTML(t)}</article><aside class="chat card" id="chat" aria-label="Ask your tutor">${chatHTML(t)}</aside></div>`;
 };
 AFTER.tutor = () => { const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight; };
@@ -156,18 +160,25 @@ function lessonHTML(t) {
   const p = S.profile, tl = V.tailored[t.id];
   const weakSet = new Set(weakConcepts(t.id).map(w => w.concept));
   const mats = materialsFor(t), ex = mats.length ? relevantExcerpts(t, 2) : [];
-  const src = tl ? `<div class="tags">${srcTag('live')}${srcTag('kb')}${tl.usedMaterial && ex.length ? srcTag('mat') : ''}</div>` : `<div class="tags">${srcTag('kb')}</div>`;
-  const sec = (icon, title, body, cls = '') => `<section class="lsec ${cls}"><header><h2><span class="hi">${icon}</span>${title}</h2>${src}</header>${body}</section>`;
+  const key = t.id + (tl ? ':ai' : '');
+  const srcTags = () => `<div class="tags sec-src">${tl ? srcTag('live') + srcTag('kb') + (tl.usedMaterial && ex.length ? srcTag('mat') : '') : srcTag('kb')}</div>`;
+  const sec = (id, icon, title, body, { cls = '', tools = '', src = srcTags() } = {}) => `<section class="lsec ${cls}" id="sec-${id}" aria-labelledby="h-${id}"><header><h2 id="h-${id}" tabindex="-1"><span class="hi">${icon}</span>${title}</h2><div class="row sec-tools">${tools}${listenBtn('#sec-' + id, title.toLowerCase())}</div></header>${src}${body}</section>`;
+  // "Say it more simply": the checked knowledge-base version first; Claude's rewrite only on request, and labelled
+  const simp = part => { const v = V.simple[key + ':' + part]; return v === undefined ? (A11Y.plain && !tl ? { src: 'kb' } : null) : v; };
+  const busy = part => V.simplifying === key + ':' + part;
+  const simpBtn = part => simp(part) ? '' : `<button type="button" class="btn sm soft" data-act="simplify" data-part="${part}" ${busy(part) ? 'disabled' : ''}>${busy(part) ? '<span class="spin"></span> Simplifying…' : 'Say it more simply'}</button>`;
+  const simpleNote = (part, v) => `<div class="simple-note">${v.src === 'live' ? `<span class="tag live">${ICON.spark}Simplified by Claude</span>` : `<span class="tag kb">${ICON.learn}Simpler version · SmartStudy Knowledge Base</span>`}<div class="row">${v.src !== 'live' && AI.live() ? `<button type="button" class="btn sm ghost" data-act="simplify-ai" data-part="${part}" ${V.simplifying ? 'disabled' : ''}>${busy(part) ? '<span class="spin"></span> Working…' : ICON.spark + ' Simplify further with Claude'}</button>` : ''}<button type="button" class="btn sm ghost" data-act="simplify-off" data-part="${part}">Show the full version</button></div></div>`;
+  const dl = `<dl class="terms">${t.terms.map(([a, b]) => `<div><dt>${fmt(a)}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl>`;
 
   // 1 — concept
-  let concept;
-  if (tl) concept = `<p class="voice">${fmt(tl.intro)}</p><p class="big">${fmt(tl.concept)}</p>`;
+  let concept; const cs = simp('concept');
+  if (cs) concept = simpleNote('concept', cs) + (cs.src === 'live' ? `<div class="big simple">${linkTerms(md(cs.text), t)}</div>` : `<p class="big">${linkTerms(fmt(t.simple), t)}</p>${dl}`);
+  else if (tl) concept = `<p class="voice">${fmt(tl.intro)}</p><p class="big">${linkTerms(fmt(tl.concept), t)}</p>`;
   else {
     const voice = `<p class="voice">${esc(VOICE[p.personality].hi(t.title))}</p>`;
-    const summary = `<p class="big">${fmt(t.summary)}</p>`;
+    const summary = `<p class="big">${linkTerms(fmt(t.summary), t)}</p>`;
     const analogy = `<div class="analogy"><h3>${ICON.globe}Real-world picture</h3><p>${fmt(t.analogy)}</p></div>`;
     const more = `<details class="more"><summary>Another way to see it</summary><p>${fmt(t.analogy)}</p></details>`;
-    const dl = `<dl class="terms">${t.terms.map(([a, b]) => `<div><dt>${fmt(a)}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl>`;
     if (p.style === 'analogy') concept = voice + analogy + summary + dl;
     else if (p.style === 'visual') concept = voice + summary + `<div class="cmap" aria-label="How the ideas connect">${t.sections.map((s, i) => `<span class="node">${esc(s.c)}</span>${i < t.sections.length - 1 ? '<span class="arr" aria-hidden="true">→</span>' : ''}`).join('')}</div><table class="terms"><thead><tr><th>Key term</th><th>What it means</th></tr></thead><tbody>${t.terms.map(([a, b]) => `<tr><td>${fmt(a)}</td><td>${fmt(b)}</td></tr>`).join('')}</tbody></table>` + more;
     else if (p.style === 'steps') concept = voice + summary + `<ol class="mini-steps">${t.sections.map(s => `<li><span><b>${esc(s.c)}.</b> ${fmt(firstSentence(s.text))}</span></li>`).join('')}</ol>` + more;
@@ -176,46 +187,65 @@ function lessonHTML(t) {
 
   // 2 — breakdown
   const parts = tl ? tl.breakdown.map(b => ({ c: b.title, text: b.text })) : t.sections;
-  const layout = p.style === 'visual' ? 'grid' : p.style === 'steps' ? 'numbered' : '';
-  const partHTML = parts.map(s => {
-    const focus = weakSet.has(s.c), lm = focus ? lastMistake(t.id, s.c) : null;
-    let body = fmt(s.text);
-    if (p.pace === 'fast' && !focus) { const f = firstSentence(s.text), rest = s.text.slice(f.length).trim(); body = fmt(f) + (rest ? `<details class="more"><summary>More</summary><p>${fmt(rest)}</p></details>` : ''); }
-    return `<div class="part ${focus ? 'focus' : ''}"><h3>${esc(s.c)}${focus ? `<span class="tag focus">${ICON.flag}Focus area</span>` : ''}</h3><p>${body}</p>${lm ? `<div class="recall">Last time you answered <b>${esc(lm.given)}</b> when the answer was <b>${esc(lm.correct)}</b>.${lm.mis ? ' ' + esc(lm.mis) : ''}</div>` : ''}</div>`;
-  }).join('');
-  const pause = p.pace === 'slow' ? `<div class="pause"><b>Pause and check.</b> Before moving on, try explaining <b>${esc(parts[0].c)}</b> out loud in one sentence, as if teaching a friend.</div>` : '';
+  const bs = simp('breakdown');
+  let breakdown;
+  if (bs) breakdown = simpleNote('breakdown', bs) + (bs.src === 'live' ? `<div class="simple">${linkTerms(md(bs.text), t)}</div>` : `<ul class="simple-list">${parts.map(s => `<li><b>${esc(s.c)}:</b> ${linkTerms(fmt(firstSentence(s.text)), t)}${weakSet.has(s.c) ? ` <span class="tag focus">${ICON.flag}Focus area</span>` : ''}</li>`).join('')}</ul>`);
+  else {
+    const layout = p.style === 'visual' ? 'grid' : p.style === 'steps' ? 'numbered' : '';
+    const partHTML = parts.map(s => {
+      const focus = weakSet.has(s.c), lm = focus ? lastMistake(t.id, s.c) : null;
+      let body = fmt(s.text);
+      if (p.pace === 'fast' && !focus) { const f = firstSentence(s.text), rest = s.text.slice(f.length).trim(); body = fmt(f) + (rest ? `<details class="more"><summary>More</summary><p>${fmt(rest)}</p></details>` : ''); }
+      return `<div class="part ${focus ? 'focus' : ''}"><h3>${esc(s.c)}${focus ? `<span class="tag focus">${ICON.flag}Focus area</span>` : ''}</h3><p>${linkTerms(body, t)}</p>${lm ? `<div class="recall">Last time you answered <b>${esc(lm.given)}</b> when the answer was <b>${esc(lm.correct)}</b>.${lm.mis ? ' ' + esc(lm.mis) : ''}</div>` : ''}</div>`;
+    }).join('');
+    const pause = p.pace === 'slow' ? `<div class="pause"><b>Pause and check.</b> Before moving on, try explaining <b>${esc(parts[0].c)}</b> out loud in one sentence, as if teaching a friend.</div>` : '';
+    breakdown = `<div class="parts ${layout}">${partHTML}</div>${pause}`;
+  }
 
   // 3 — example
   const exm = tl ? { p: tl.example.problem, steps: tl.example.steps, a: tl.example.answer } : t.example;
-  const stepwise = p.style === 'steps' || p.pace === 'slow';
-  const key = t.id + (tl ? ':ai' : '');
+  const stepwise = p.style === 'steps' || p.pace === 'slow' || A11Y.focus;
   const shown = V.exShown[key] ?? (stepwise ? 1 : exm.steps.length);
   const example = `<div class="example"><p class="prob"><b>Problem.</b> ${fmt(exm.p)}</p><ol class="ex-steps">${exm.steps.slice(0, shown).map(s => `<li><span>${fmt(s)}</span></li>`).join('')}</ol>${shown < exm.steps.length ? `<div class="row"><button class="btn sm" data-act="ex-next" data-k="${key}" data-n="${exm.steps.length}">Show next step</button><button class="btn sm ghost" data-act="ex-all" data-k="${key}" data-n="${exm.steps.length}">Show all steps</button></div>` : `<p class="answer"><b>Answer:</b> ${fmt(exm.a)}</p>`}</div>`;
 
   // 4 — check
   const ck = tl ? { q: tl.check.question, o: tl.check.options, a: tl.check.answer, why: tl.check.why } : t.check;
-  const ckKey = key;
-  const order = V.checkOrder[ckKey] ||= shuffle(ck.o.map((_, i) => i));
-  const done = V.checkDone[ckKey];
-  const check = `<p style="font-size:17px">${fmt(ck.q)}</p><div class="opts" role="group" aria-label="Answer options">${order.map((i, n) => {
+  const order = V.checkOrder[key] ||= shuffle(ck.o.map((_, i) => i));
+  const done = V.checkDone[key];
+  const check = `<p style="font-size:calc(17px*var(--ts,1))">${fmt(ck.q)}</p><div class="opts" role="group" aria-label="Answer options">${order.map((i, n) => {
     const cls = done ? (i === ck.a ? 'right' : i === done.picked ? 'wrong' : '') : '';
-    return `<button class="opt-btn ${cls}" data-act="check" data-i="${i}" data-k="${ckKey}" ${done ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[n]}</span><span>${fmt(ck.o[i])}</span></button>`;
+    return `<button class="opt-btn ${cls}" data-act="check" data-i="${i}" data-k="${key}" ${done ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[n]}</span><span>${fmt(ck.o[i])}</span></button>`;
   }).join('')}</div><div id="check-fb" aria-live="polite">${done ? checkFeedback(done.picked === ck.a, ck) : ''}</div>`;
 
   // materials
-  const matBlock = mats.length
-    ? (ex.length ? `<section class="lsec mat"><header><h2><span class="hi">${ICON.doc}</span>From your notes</h2><div class="tags">${srcTag('mat')}</div></header><p class="fine">The parts of your uploaded material that match this topic. Your tutor uses these first when you ask questions.</p>${ex.map(e => `<blockquote>${esc(e.text)}<cite>${esc(e.title)}</cite></blockquote>`).join('')}</section>`
-      : `<p class="fine">Your ${esc(SUBJ(t.subject).name)} notes don’t mention this topic directly, so this lesson uses the SmartStudy Knowledge Base only.</p>`)
+  const matSection = `<section class="lsec mat" id="sec-notes" aria-labelledby="h-notes"><header><h2 id="h-notes" tabindex="-1"><span class="hi">${ICON.doc}</span>From your notes</h2><div class="row sec-tools">${listenBtn('#sec-notes', 'your notes')}</div></header><div class="tags sec-src">${srcTag('mat')}</div><p class="fine">The parts of your uploaded material that match this topic. Your tutor uses these first when you ask questions.</p>${ex.map(e => `<blockquote>${esc(e.text)}<cite>${esc(e.title)}</cite></blockquote>`).join('')}</section>`;
+  const matNote = ex.length ? '' : mats.length
+    ? `<p class="fine">Your ${esc(SUBJ(t.subject).name)} notes don’t mention this topic directly, so this lesson uses the SmartStudy Knowledge Base only.</p>`
     : `<p class="fine">Have class notes on this? <a href="#preferences">Add them in Preferences</a> and SmartStudy will pull the relevant parts into this lesson.</p>`;
+  const next = `<div class="lesson-next"><div><h2>Ready to lock it in?</h2><p>Flip through flashcards, then try a five-question practice set.</p></div><div class="row"><button class="btn" data-act="go" data-view="flashcards">${ICON.cards} Flashcards</button><button class="btn teal" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></div>`;
+  const head = memoryCard(t) + (tl ? `<div class="banner"><span>${ICON.spark} This version was written live by Claude around your preferences${weakSet.size ? ', weak spots' : ''}${tl.usedMaterial && ex.length ? ' and notes' : ''}.</span><button class="btn sm ghost" data-act="untailor">Back to the standard lesson</button></div>` : '');
 
-  return `${memoryCard(t)}
-  ${tl ? `<div class="banner"><span>${ICON.spark} This version was written live by Claude around your preferences${weakSet.size ? ', weak spots' : ''}${tl.usedMaterial && ex.length ? ' and notes' : ''}.</span><button class="btn sm ghost" data-act="untailor">Back to the standard lesson</button></div>` : ''}
-  ${sec(ICON.bulb, 'Understand the concept', concept)}
-  ${sec(ICON.layers, 'Break it down', `<div class="parts ${layout}">${partHTML}</div>${pause}`)}
-  ${sec(ICON.pencil, 'Worked example', example)}
-  ${sec(ICON.target, 'Check your understanding', check, 'check')}
-  ${matBlock}
-  <div class="lesson-next"><div><h2>Ready to lock it in?</h2><p>Flip through flashcards, then try a five-question practice set.</p></div><div class="row"><button class="btn" data-act="go" data-view="flashcards">${ICON.cards} Flashcards</button><button class="btn teal" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></div>`;
+  const steps = [
+    { label: 'Understand', html: sec('concept', ICON.bulb, 'Understand the concept', concept, { tools: simpBtn('concept') }) },
+    { label: 'Break it down', html: sec('breakdown', ICON.layers, 'Break it down', breakdown, { tools: simpBtn('breakdown') }) },
+    { label: 'Worked example', html: sec('example', ICON.pencil, 'Worked example', example) },
+    { label: 'Check', html: sec('check', ICON.target, 'Check your understanding', check, { cls: 'check' }) }
+  ];
+  if (ex.length) steps.push({ label: 'Your notes', html: matSection });
+  if (!A11Y.focus) return head + steps.map(s => s.html).join('') + matNote + next;
+
+  // Focus mode: one section at a time with a step checklist
+  const i = Math.min(V.step[t.id] || 0, steps.length - 1), last = i === steps.length - 1;
+  return head + `<nav class="stepper" aria-label="Lesson steps"><p class="fine">Step ${i + 1} of ${steps.length}</p><ol>${steps.map((s, n) => `<li><button type="button" data-act="step" data-i="${n}" ${n === i ? 'aria-current="step"' : ''} class="${n < i ? 'done' : ''}">${n < i ? ICON.check : `<span class="n">${n + 1}</span>`}<span>${s.label}</span></button></li>`).join('')}</ol></nav>`
+    + steps[i].html
+    + `<div class="step-nav">${i > 0 ? `<button class="btn ghost" data-act="step" data-i="${i - 1}">${ICON.back} Back</button>` : '<span></span>'}${last ? '' : `<button class="btn" data-act="step" data-i="${i + 1}">Next: ${steps[i + 1].label} ${ICON.arrow}</button>`}</div>`
+    + (last ? matNote + next : '');
+}
+async function simplifyLive(t, part) {
+  const tl = V.tailored[t.id];
+  const src = part === 'concept' ? (tl ? tl.concept : `${t.summary} ${t.analogy}`) : (tl ? tl.breakdown.map(b => `${b.title}: ${b.text}`) : t.sections.map(s => `${s.c}: ${s.text}`)).join('\n');
+  const prompt = `${tutorBrief(t)}\n\nTask: rewrite the lesson text below in plain language for this student. Use short sentences (under 15 words) and everyday words. Keep every key idea and keep the science accurate; don't add new facts. The first time a key term appears, make it **bold** and explain it in a few words. ${part === 'breakdown' ? 'Use one "- " bullet per idea, starting each with the idea’s name in bold.' : 'Write one or two short paragraphs.'} Under 140 words. Return only the rewritten text.\n\nText:\n"""\n${src}\n"""`;
+  return (await AI.text(prompt)).trim();
 }
 function checkFeedback(ok, ck) {
   const p = S.profile;
@@ -231,7 +261,8 @@ function chatGreeting(t) {
 function msgHTML(m) {
   if (m.role === 'me') return `<div class="msg me"><div class="bubble">${esc(m.text)}</div></div>`;
   const label = { live: 'Live · Claude', demo: 'Demo mode · from the SmartStudy Knowledge Base', mat: 'Demo mode · from Your Uploaded Material', intro: 'SmartStudy' }[m.src] || '';
-  return `<div class="msg tutor"><div class="bubble">${md(m.text)}</div>${label ? `<span class="src">${label}</span>` : ''}</div>`;
+  const id = 'b-' + uid();
+  return `<div class="msg tutor"><div class="bubble" id="${id}">${md(m.text)}</div><div class="msg-meta">${label ? `<span class="src">${label}</span>` : ''}${listenBtn('#' + id, 'this reply').replace('class="listen"', 'class="listen sm"')}</div></div>`;
 }
 function chatHTML(t) {
   const h = (S.chats[t.id] ||= [{ role: 'tutor', text: chatGreeting(t), src: 'intro' }]);
@@ -241,7 +272,7 @@ function chatHTML(t) {
   return `<div class="chat-head"><h2>${ICON.chat}Ask your tutor</h2><span id="chat-engine"></span><p>${AI.live() ? 'Answers are written live by Claude using this lesson, your notes and your learning record.' : 'Demo mode: answers are matched from the knowledge base and your notes, not generated.'}</p></div>
   <div class="msgs" id="msgs" aria-live="polite">${h.map(msgHTML).join('')}</div>
   <div class="quick">${chips.map(([l, q], i) => `<button type="button" class="${weak && i === 0 ? 'c' : ''}" data-act="ask" data-q="${esc(q)}">${esc(l)}</button>`).join('')}</div>
-  <form class="chat-form" id="chat-form"><label class="sr" for="chat-in">Ask a question</label><textarea id="chat-in" rows="1" placeholder="Ask about ${esc(shortTitle(t))}…"></textarea><button class="btn" type="submit" aria-label="Send">${ICON.send}</button></form>`;
+  <form class="chat-form" id="chat-form"><label class="sr" for="chat-in">Ask a question</label><textarea id="chat-in" rows="1" placeholder="Ask about ${esc(shortTitle(t))}…"></textarea>${micBtn('chat-in')}<button class="btn" type="submit" aria-label="Send">${ICON.send}</button></form>`;
 }
 async function sendChat(text) {
   const t = T(S.ui.topicId); text = String(text || '').trim(); if (!t || !text || V.busy) return;
@@ -263,6 +294,7 @@ async function sendChat(text) {
   h.push(reply);
   pend.outerHTML = msgHTML(reply);
   box.scrollTop = box.scrollHeight;
+  if (A11Y.autoRead) Voice.read([...box.querySelectorAll('.msg.tutor .bubble')].pop(), 'Reading the tutor’s reply');
   if (!R().activity.some(a => a.type === 'chat' && a.topicId === t.id && Date.now() - a.at < 3600000)) logActivity('chat', t.id, 'Asked the tutor a question');
   save(); V.busy = false;
   if (AI.blocked && document.querySelector('[data-act=tailor]')) softRender();
@@ -279,9 +311,17 @@ function tutorBrief(t) {
     `Their chosen preferences: explanation style "${nameOf(STYLES, p.style)}" (${STYLES.find(s => s.id === p.style)?.hint}); tutor personality "${nameOf(PERSONAS, p.personality)}"; pace "${nameOf(PACES, p.pace)}".`,
     `Evidence from their recorded answers. Weak concepts in this topic: ${weak.map(w => `${w.concept} (${w.wrong} wrong of ${w.n})`).join(', ') || 'none recorded yet'}. ${mis.length ? 'Recent mistakes: ' + mis.join('; ') + '.' : ''} Weak spots in other topics: ${other.map(w => `${w.concept} (${T(w.topicId).title})`).join('; ') || 'none recorded'}.`,
     `How to tutor: use plain language suited to Grade ${t.grade}, without being childish. Explain why, not just what. Use an everyday example when it helps. If the student seems confused or asks again, explain it a different way from before (a new analogy or smaller steps). Be encouraging without overdoing it. Keep replies under 170 words unless asked for more. Use short paragraphs, **bold** for key terms, and "- " bullets or "1. " steps when useful. No headings, no LaTeX, no code fences; write maths inline, like V = IR. Stay on studying and gently steer back if the student goes off-topic. Don't claim to know anything about the student beyond what is listed here.`,
+    supportBrief(),
     `SmartStudy Knowledge Base notes for this topic:\n${kbNotes(t)}`,
     ex.length ? `The student's own course material (prioritise it where relevant, and say "from your notes" when you use it):\n"""\n${ex.map(e => e.text).join('\n---\n')}\n"""` : 'The student has not added course material relevant to this topic.'
   ].join('\n\n');
+}
+function supportBrief() {
+  const out = [];
+  if (A11Y.plain) out.push('They asked for simpler wording: use short sentences (under 15 words) and everyday words, and explain each key term the first time you use it.');
+  if (A11Y.focus) out.push('They asked for one step at a time: cover one idea per reply, keep it under 100 words, and end with one short question to check understanding.');
+  if (A11Y.autoRead) out.push('Your replies are read aloud, so write symbols as words where it helps (say "squared", not "²").');
+  return out.length ? 'Learning supports the student chose (follow them; never mention or speculate about why they chose them): ' + out.join(' ') : 'The student has not chosen any extra learning supports.';
 }
 function liveMessages(t, h) {
   const turns = h.slice(1).slice(-14), msgs = [];

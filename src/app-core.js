@@ -120,7 +120,10 @@ const ICON = {
   physics: ic('<circle cx="12" cy="12" r="1.7"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-60 12 12)"/>'),
   chemistry: ic('<path d="M9 3h6M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3"/><path d="M7.2 15h9.6"/>'),
   biology: ic('<path d="M5 19C5 10 10 5 20 4c0 10-5 15-15 15z"/><path d="M5 19l8-8"/>'),
-  cs: ic('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>')
+  cs: ic('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>'),
+  speaker: ic('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+  stop: ic('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>')
 };
 const ring = (value, size = 96, label = '') => {
   const r = size / 2 - 7, c = 2 * Math.PI * r, v = value == null ? 0 : value;
@@ -218,6 +221,7 @@ const AI = {
     try { if (!window.claude?.use) return; const s = await claude.use('sample'); if (s) { this.sample = s; this.available = true; renderEngine(); } } catch (e) { }
   },
   live() { return this.available && !this.blocked && S.settings.live !== false; },
+  async text(prompt, tier = 'default') { const r = await this.sample(prompt, { cache: false, modelTier: tier }); return r.text; },
   async chat(messages, onText) { const r = await this.sample(messages, { cache: false, onText: ({ text }) => onText?.(text) }); return r.text; },
   async json(prompt, tier = 'default') {
     let v = null;
@@ -310,8 +314,10 @@ function logActivity(type, topicId, detail) {
   if (type === 'lesson' && last && last.type === 'lesson' && last.topicId === topicId && Date.now() - last.at < 30 * 60000) return;
   a.push({ type, topicId, at: Date.now(), detail });
 }
-function recordAnswer(t, q, correct, given, src) {
-  R().answers.push({ topicId: t.id, concept: q.c, correct, at: Date.now(), src });
+// Hints are logged next to the answer but never change whether it counts as correct,
+// so mastery, weak spots and recommendations are the same with or without supports.
+function recordAnswer(t, q, correct, given, src, hints = 0) {
+  R().answers.push({ topicId: t.id, concept: q.c, correct, at: Date.now(), src, ...(hints ? { hints } : {}) });
   if (!correct) R().mistakes.push({ topicId: t.id, concept: q.c, q: q.q, given: String(given).slice(0, 200), correct: answerText(q), mis: q.mis || '', at: Date.now(), src });
   save();
 }
