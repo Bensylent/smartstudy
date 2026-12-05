@@ -2,17 +2,22 @@
 const V = { subject: null, grade: null, step: {}, simple: {}, simplifying: null, exShown: {}, checkOrder: {}, checkDone: {}, tailored: {}, tailoring: false, alt: {}, deck: null, quiz: null, busy: false, matDraft: null };
 
 // ════════════════════════ Shell ════════════════════════
-const VIEWS = ['home', 'subjects', 'tutor', 'flashcards', 'practice', 'progress', 'preferences'];
+const VIEWS = ['home', 'subjects', 'materials', 'material', 'tutor', 'flashcards', 'practice', 'progress', 'preferences'];
 const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'home'; };
 function go(v) { if (location.hash.slice(1) === v) render(); else location.hash = v; }
-function openTopic(id, view = 'tutor') { const t = T(id); if (!t) return; S.ui.topicId = id; V.subject = t.subject; V.grade = t.grade; save(); go(view); }
+function openTopic(id, view = 'tutor') {
+  const t = TT(id); if (!t) return;
+  S.ui.topicId = id;
+  if (t.material) { S.ui.matId = t.matId; if (view === 'tutor') view = 'material'; } else { V.subject = t.subject; V.grade = t.grade; }
+  save(); go(view);
+}
 
 function renderNav() {
-  const v = route(), t = T(S.ui.topicId);
-  const navActive = ['tutor', 'flashcards', 'practice'].includes(v) ? 'subjects' : v;
-  document.getElementById('nav').innerHTML = [['home', 'Dashboard', ICON.home], ['subjects', 'Learn', ICON.learn], ['progress', 'My progress', ICON.chart], ['preferences', 'Preferences', ICON.sliders]]
+  const v = route(), t = T(S.ui.topicId), mt = !t && TT(S.ui.topicId);
+  const navActive = v === 'material' || (mt && ['flashcards', 'practice'].includes(v)) ? 'materials' : ['tutor', 'flashcards', 'practice'].includes(v) ? 'subjects' : v;
+  document.getElementById('nav').innerHTML = [['home', 'Dashboard', ICON.home], ['subjects', 'Learn', ICON.learn], ['materials', 'My Materials', ICON.doc], ['progress', 'My progress', ICON.chart], ['preferences', 'Preferences', ICON.sliders]]
     .map(([id, label, i]) => `<a href="#${id}" ${navActive === id ? 'aria-current="page"' : ''}>${i}<span>${label}</span></a>`).join('');
-  document.getElementById('side-topic').innerHTML = t && S.profile ? `<p>Current topic</p><strong>${esc(shortTitle(t))}</strong><div class="sub">${[['tutor', 'Lesson and tutor'], ['flashcards', 'Flashcards'], ['practice', 'Practice assessment']].map(([id, l]) => `<a href="#${id}" ${v === id ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>` : '';
+  document.getElementById('side-topic').innerHTML = mt && S.profile ? `<p>Current material</p><strong>${esc(mt.title)}</strong><div class="sub"><a href="#material" ${v === 'material' ? 'aria-current="page"' : ''}>Material page</a></div>` : t && S.profile ? `<p>Current topic</p><strong>${esc(shortTitle(t))}</strong><div class="sub">${[['tutor', 'Lesson and tutor'], ['flashcards', 'Flashcards'], ['practice', 'Practice assessment']].map(([id, l]) => `<a href="#${id}" ${v === id ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>` : '';
   renderEngine();
 }
 function renderEngine() {
@@ -27,7 +32,12 @@ function render() {
   if (!S.profile) { document.body.classList.add('onb-mode'); main.innerHTML = viewOnboarding(); return; }
   document.body.classList.remove('onb-mode');
   let v = route();
-  if (['tutor', 'flashcards', 'practice'].includes(v) && !T(S.ui.topicId)) v = 'subjects';
+  const mt = TT(S.ui.topicId);
+  if (['tutor', 'flashcards', 'practice'].includes(v) && !mt) v = 'subjects';
+  else if (v === 'tutor' && mt.material) { S.ui.matId = mt.matId; v = 'material'; }
+  // A material's flashcards and tests come from a saved set, so without one open the material page shows instead.
+  else if (mt?.material && ((v === 'flashcards' && V.deck?.topicId !== mt.id) || (v === 'practice' && V.quiz?.topicId !== mt.id && S.ui.quiz?.topicId !== mt.id))) { S.ui.matId = mt.matId; v = 'material'; }
+  if (v === 'material' && !MAT(S.ui.matId)) v = 'materials';
   main.innerHTML = VIEW_FN[v]();
   renderEngine();
   AFTER[v]?.();
@@ -82,7 +92,7 @@ function viewOnboarding() {
 
 // ════════════════════════ Dashboard ════════════════════════
 VIEW_FN.home = function () {
-  const p = S.profile, ov = overall(), recs = recommendations(), weak = weakConcepts(), strong = assessedTopics().filter(t => topicMastery(t.id) >= 75);
+  const p = S.profile, ov = overall(), recs = recommendations(), resume = resumeCard(), mrecs = materialRecs().slice(0, resume ? 2 : 3), nKb = Math.max(0, 3 - (resume ? 1 : 0) - mrecs.length), weak = weakConcepts(), strong = assessedTopics().filter(t => topicMastery(t.id) >= 75);
   const last = T(S.ui.topicId) || (recs[0] && T(recs[0].topicId));
   const lede = weak[0]
     ? (p.personality === 'direct' ? `Priority: ${weak[0].concept} in ${shortTitle(T(weak[0].topicId))}.` : `Last time, ${weak[0].concept} in ${shortTitle(T(weak[0].topicId))} tripped you up. Let’s turn it into a strength.`)
@@ -102,7 +112,7 @@ VIEW_FN.home = function () {
   </section>
   <div class="grid-2">
     <article class="card"><h2 style="margin-bottom:8px">Recommended next</h2>
-      ${resumeCard()}${recs.slice(0, S.ui.quiz ? 2 : 3).map(r => `<div class="rec"><span class="ico ${r.kind === 'review' ? 'coral' : r.kind === 'new' ? 'teal' : ''}">${r.kind === 'review' ? ICON.flag : r.kind === 'new' ? ICON.star : ICON.quiz}</span><div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><div class="row">${r.kind === 'practice' ? `<button class="btn sm" data-act="open" data-id="${r.topicId}" data-view="practice">Practise</button>` : `<button class="btn sm" data-act="open" data-id="${r.topicId}">Open lesson</button>`}${r.kind === 'review' ? `<button class="btn sm ghost" data-act="open" data-id="${r.topicId}" data-view="flashcards">Flashcards</button>` : ''}</div></div></div>`).join('') || '<p class="empty">Nothing to recommend yet.</p>'}
+      ${resume}${mrecs.map(matRecHTML).join('')}${recs.slice(0, nKb).map(r => `<div class="rec"><span class="ico ${r.kind === 'review' ? 'coral' : r.kind === 'new' ? 'teal' : ''}">${r.kind === 'review' ? ICON.flag : r.kind === 'new' ? ICON.star : ICON.quiz}</span><div><h3>${esc(r.title)}</h3><p>${esc(r.why)}</p><div class="row">${r.kind === 'practice' ? `<button class="btn sm" data-act="open" data-id="${r.topicId}" data-view="practice">Practise</button>` : `<button class="btn sm" data-act="open" data-id="${r.topicId}">Open lesson</button>`}${r.kind === 'review' ? `<button class="btn sm ghost" data-act="open" data-id="${r.topicId}" data-view="flashcards">Flashcards</button>` : ''}</div></div></div>`).join('') || (resume || mrecs.length ? '' : '<p class="empty">Nothing to recommend yet.</p>')}
     </article>
     <article class="card"><h2 style="margin-bottom:16px">Strengths and focus areas</h2>
       <div class="cols">
@@ -112,11 +122,11 @@ VIEW_FN.home = function () {
     </article>
   </div>
   <section style="margin:28px 0"><div class="sec-head"><h2>Your subjects</h2><a href="#subjects">All topics</a></div><div class="subjects">${SUBJECTS.map(s => subjectCard(s)).join('')}</div></section>
-  <article class="card"><h2 style="margin-bottom:6px">Recent activity</h2>${acts.length ? `<ul class="act-list">${acts.map(a => `<li><span class="ico">${actIcon[a.type] || ICON.learn}</span><div><b>${esc(shortTitle(T(a.topicId) || { title: 'Topic' }))}</b><div class="fine">${esc(a.detail || '')}</div></div><span class="when">${ago(a.at)}</span></li>`).join('')}</ul>` : `<p class="empty">Your lessons, flashcards and assessments will show up here.</p>`}</article>`;
+  <article class="card"><h2 style="margin-bottom:6px">Recent activity</h2>${acts.length ? `<ul class="act-list">${acts.map(a => `<li><span class="ico">${actIcon[a.type] || ICON.learn}</span><div><b>${esc(topicName(a.topicId))}</b><div class="fine">${esc(a.detail || '')}</div></div><span class="when">${ago(a.at)}</span></li>`).join('')}</ul>` : `<p class="empty">Your lessons, flashcards and assessments will show up here.</p>`}</article>`;
 };
 function resumeCard() {
-  const q = S.ui.quiz, t = q && T(q.topicId); if (!t) return '';
-  return `<div class="rec"><span class="ico teal">${ICON.quiz}</span><div><h3>Finish your practice set</h3><p>${esc(shortTitle(t))}: you’re on question ${Math.min(q.i + 1, q.qs.length)} of ${q.qs.length}. Your place was saved.</p><div class="row"><button class="btn sm" data-act="open" data-id="${t.id}" data-view="practice">Carry on</button></div></div></div>`;
+  const q = S.ui.quiz, t = q && TT(q.topicId); if (!t) return '';
+  return `<div class="rec"><span class="ico teal">${ICON.quiz}</span><div><h3>${t.material ? 'Finish your test on ' + esc(t.title) : 'Finish your practice set'}</h3><p>${esc(t.material ? t.title : shortTitle(t))}: you’re on question ${Math.min(q.i + 1, q.qs.length)} of ${q.qs.length}. Your place was saved.</p><div class="row"><button class="btn sm" data-act="open" data-id="${t.id}" data-view="practice">Carry on</button></div></div></div>`;
 }
 function subjectCard(s, pressed) {
   const st = subjectStats(s.id), n = TOPICS.filter(t => t.subject === s.id).length;
@@ -221,7 +231,7 @@ function lessonHTML(t) {
   const matSection = `<section class="lsec mat" id="sec-notes" aria-labelledby="h-notes"><header><h2 id="h-notes" tabindex="-1"><span class="hi">${ICON.doc}</span>From your notes</h2><div class="row sec-tools">${listenBtn('#sec-notes', 'your notes')}</div></header><div class="tags sec-src">${srcTag('mat')}</div><p class="fine">The parts of your uploaded material that match this topic. Your tutor uses these first when you ask questions.</p>${ex.map(e => `<blockquote>${esc(e.text)}<cite>${esc(e.title)}</cite></blockquote>`).join('')}</section>`;
   const matNote = ex.length ? '' : mats.length
     ? `<p class="fine">Your ${esc(SUBJ(t.subject).name)} notes don’t mention this topic directly, so this lesson uses the SmartStudy Knowledge Base only.</p>`
-    : `<p class="fine">Have class notes on this? <a href="#preferences">Add them in Preferences</a> and SmartStudy will pull the relevant parts into this lesson.</p>`;
+    : `<p class="fine">Have class notes on this? <a href="#materials">Add them in My Materials</a> and SmartStudy will pull the relevant parts into this lesson.</p>`;
   const next = `<div class="lesson-next"><div><h2>Ready to lock it in?</h2><p>Flip through flashcards, then try a five-question practice set.</p></div><div class="row"><button class="btn" data-act="go" data-view="flashcards">${ICON.cards} Flashcards</button><button class="btn teal" data-act="go" data-view="practice">${ICON.quiz} Practice assessment</button></div></div>`;
   const head = memoryCard(t) + (tl ? `<div class="banner"><span>${ICON.spark} This version was written live by Claude around your preferences${weakSet.size ? ', weak spots' : ''}${tl.usedMaterial && ex.length ? ' and notes' : ''}.</span><button class="btn sm ghost" data-act="untailor">Back to the standard lesson</button></div>` : '');
 
@@ -260,7 +270,7 @@ function chatGreeting(t) {
 }
 function msgHTML(m) {
   if (m.role === 'me') return `<div class="msg me"><div class="bubble">${esc(m.text)}</div></div>`;
-  const label = { live: 'Live · Claude', demo: 'Demo mode · from the SmartStudy Knowledge Base', mat: 'Demo mode · from Your Uploaded Material', intro: 'SmartStudy' }[m.src] || '';
+  const label = { live: 'Live · Claude', demo: 'Demo mode · from the SmartStudy Knowledge Base', mat: 'Demo mode · from Your Uploaded Material', basic: 'Basic · made without AI', intro: 'SmartStudy' }[m.src] || '';
   const id = 'b-' + uid();
   return `<div class="msg tutor"><div class="bubble" id="${id}">${md(m.text)}</div><div class="msg-meta">${label ? `<span class="src">${label}</span>` : ''}${listenBtn('#' + id, 'this reply').replace('class="listen"', 'class="listen sm"')}</div></div>`;
 }

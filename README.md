@@ -24,7 +24,8 @@ Settings → Pages → Deploy from a branch → `main` / `/docs`.
 | Flashcards | Swipeable flip cards from the knowledge base and the student's own notes, marked "Got it" or "Still learning" |
 | Practice assessment | Five mixed questions (multiple choice, short answer, calculations) from warm-up to challenge, with weak concepts first, instant feedback, and a results screen with recommendations |
 | Progress | Overall and per-subject mastery, strengths, weak concepts, recent assessments, common mistakes and suggested review |
-| Materials | Paste notes or upload .txt, .md or .pdf files; matching passages are used in lessons, chat and flashcards and labelled "Your Uploaded Material" |
+| My Materials | Its own tab. Paste notes or upload .txt, .md, .pdf or .docx files (PDFs up to 400 pages), split into sections you can rename. From the sections you choose, make flashcards, practice tests (multiple choice, true or false, short answer, calculations), a summary or key terms, or ask questions about the notes. Claude writes them on claude.ai, and a labelled basic engine that uses no AI works everywhere. Every item quotes the line in your notes it came from, and quotes that can't be found are removed. Saved sets, scores per material and the sections you missed most are kept, with a sample material for Maya |
+| Notes in lessons | Notes tagged with a subject also feed the built-in lessons, chat and flashcards, labelled "Your Uploaded Material" |
 
 Topic mastery is the average of the last three practice scores on that topic.
 
@@ -60,7 +61,10 @@ src/
   grade.js       Answer checking (multiple choice, numeric tolerance, short-answer keywords)
   app-core.js    State, persistence, tutor service (live + demo engines), analytics
   app-views.js   Shell, onboarding, dashboard, subject selection, tutor workspace and chat
-  app-study.js   Flashcards, assessments, progress, preferences, materials, events
+  app-study.js   Flashcards, assessments, progress, preferences, events
+  materials-core.js  My Materials: splitting notes into sections, the basic engine, and the checks every item passes
+  materials-ai.js    My Materials: the prompts Claude gets for cards, tests, summaries, the answer check and chat
+  app-materials.js   My Materials: the library, adding notes, the material page, saved sets and results
   style.css      Design system and layout
   index.html     Page template
 build.js         Validates content (including hints), self-tests the answer checker, assembles docs/index.html
@@ -81,6 +85,7 @@ python3 -m http.server 8765 --directory docs &
 python3 test/journey.py http://localhost:8765/index.html shots   # full student journey, demo mode
 python3 test/live.py    http://localhost:8765/index.html shots   # live-AI code paths with a mock
 python3 test/a11y.py    http://localhost:8765/index.html shots   # accessibility supports and fairness checks
+python3 test/materials.py http://localhost:8765/index.html shots  # My Materials, basic engine and layout
 ```
 
 ### Connecting a different AI provider
@@ -93,4 +98,10 @@ Add a topic object to `src/kb.js` following the structure documented at the top 
 
 ## Privacy
 
-SmartStudy stores only an optional nickname, preferences, study materials and results. There are no accounts, analytics or third-party calls, apart from Google Fonts and, when a PDF is uploaded, the pdf.js library from cdnjs.
+SmartStudy stores only an optional nickname, preferences, study materials and results, in the browser. There are no analytics.
+
+- The text of uploaded notes stays in the browser (IndexedDB). It is never synced.
+- In My Materials on claude.ai, only the sections the student chooses are sent to Claude, and only when they press a button.
+- In built-in lessons that use Claude, up to three short passages from notes tagged with that subject or Any subject can be included, never notes tagged Other.
+- On claude.ai, the profile, results, saved sets, chats and section names sync to the student's own account. Sets and chats can include short quotes from the notes, but the full text of the notes stays on the device.
+- The only other outside calls are Google Fonts, the pdf.js library from cdnjs when a PDF is uploaded, and the mammoth.js library from cdnjs when a Word file is uploaded.
