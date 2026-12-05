@@ -181,7 +181,7 @@ with sync_playwright() as p:
     for name, vp in [("desktop", {"width": 1366, "height": 900}), ("tablet", {"width": 820, "height": 1180}), ("phone", {"width": 390, "height": 844})]:
         page.set_viewport_size(vp)
         bad = []
-        for v in ["home", "subjects", "tutor", "flashcards", "practice", "progress", "preferences"]:
+        for v in ["home", "subjects", "materials", "tutor", "flashcards", "practice", "progress", "preferences"]:
             page.goto(URL + "#" + v); page.wait_for_timeout(200)
             o = overflow(page)
             if o > 0: bad.append(f"{v}:{o}px")

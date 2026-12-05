@@ -5,6 +5,8 @@ const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
 const SUBJECTS = KB.subjects, TOPICS = KB.topics;
 const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 const T = id => TOPIC_BY_ID[id];
+// T is the knowledge base only. TT also resolves a My Materials topic ("mat:<id>") for the study screens.
+const TT = id => T(id) || matTopic(id);
 const SUBJ = id => SUBJECTS.find(s => s.id === id);
 const main = document.getElementById('main');
 
@@ -133,7 +135,9 @@ const srcTag = k => ({
   kb: `<span class="tag kb">${ICON.learn}SmartStudy Knowledge Base</span>`,
   mat: `<span class="tag mat">${ICON.doc}Your Uploaded Material</span>`,
   live: `<span class="tag live">${ICON.spark}Generated live by Claude</span>`,
-  demo: `<span class="tag demo">Demo mode</span>`
+  demo: `<span class="tag demo">Demo mode</span>`,
+  basic: `<span class="tag basic">${ICON.doc}Basic · made without AI</span>`,
+  sample: `<span class="tag sample">${ICON.spark}Sample · made in advance by Claude</span>`
 }[k] || '');
 
 // ════════════════════════ State & persistence ════════════════════════
@@ -145,7 +149,7 @@ const ls = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { } delete memStore[k]; }
 };
 function blankState() {
-  return { v: 1, updatedAt: 0, profile: null, record: { attempts: [], answers: [], mistakes: [], flash: {}, activity: [] }, materials: [], chats: {}, ui: { topicId: null }, settings: { live: true } };
+  return { v: 1, updatedAt: 0, profile: null, record: { attempts: [], answers: [], mistakes: [], flash: {}, activity: [] }, materials: [], matSets: [], chats: {}, ui: { topicId: null }, settings: { live: true } };
 }
 function sampleState() {
   const s = blankState(), day = 86400000, now = Date.now();
@@ -166,12 +170,19 @@ function sampleState() {
     s.record.flash[f.topicId] = { known: f.known, total: f.total, at: when };
     s.record.activity.push({ type: 'flash', topicId: f.topicId, at: when, detail: `Flashcards: ${f.known} of ${f.total} known` });
   }
+  sampleMaterial(s, now, day);
   s.record.activity.sort((a, b) => a.at - b.at);
   s.updatedAt = now;
   return s;
 }
+// Older versions saved notes without sections. They get them at once, so the first screen can draw them
+// before MatStore.migrate() moves the text to this device's store.
+function normMaterials(s) {
+  for (const m of s.materials || []) if (!Array.isArray(m.sections)) { const t = typeof m.text === 'string' ? m.text : ''; m.sections = splitSections(t); m.chars = t.length; m.source ||= 'paste'; }
+  return s;
+}
 function load() {
-  try { const s = JSON.parse(ls.get(LS_KEY)); if (s && s.v === 1) return Object.assign(blankState(), s); } catch (e) { }
+  try { const s = JSON.parse(ls.get(LS_KEY)); if (s && s.v === 1) return normMaterials(Object.assign(blankState(), s)); } catch (e) { }
   return blankState();
 }
 let S = load();
@@ -179,6 +190,7 @@ function trim() {
   const r = S.record;
   r.answers = r.answers.slice(-600); r.mistakes = r.mistakes.slice(-200); r.attempts = r.attempts.slice(-80); r.activity = r.activity.slice(-120);
   for (const k of Object.keys(S.chats)) S.chats[k] = S.chats[k].slice(-30);
+  S.matSets = (S.matSets || []).sort((a, b) => a.at - b.at).slice(-40);
 }
 function save() { trim(); S.updatedAt = Date.now(); ls.set(LS_KEY, JSON.stringify(S)); Cloud.queue(); }
 
@@ -196,7 +208,8 @@ const Cloud = {
       const d = snap?.exists ? snap.data() : null;
       let remote = null; try { remote = d && typeof d.json === 'string' ? JSON.parse(d.json) : null; } catch (e) { }
       if (remote && remote.v === 1 && (remote.updatedAt || 0) > (S.updatedAt || 0)) {
-        S = Object.assign(blankState(), remote); ls.set(LS_KEY, JSON.stringify(S)); render(); toast('Picked up your saved progress');
+        S = normMaterials(Object.assign(blankState(), remote)); ls.set(LS_KEY, JSON.stringify(S)); render(); toast('Picked up your saved progress');
+        MatStore.migrate().then(n => { MatStore.prune(); if (n) softRender(); });
       } else if (S.profile && (S.updatedAt || 0) > (remote?.updatedAt || 0)) this.queue();
     } catch (e) { this.ref = null; }
   },
@@ -221,15 +234,16 @@ const AI = {
     try { if (!window.claude?.use) return; const s = await claude.use('sample'); if (s) { this.sample = s; this.available = true; renderEngine(); } } catch (e) { }
   },
   live() { return this.available && !this.blocked && S.settings.live !== false; },
-  async text(prompt, tier = 'default') { const r = await this.sample(prompt, { cache: false, modelTier: tier }); return r.text; },
-  async chat(messages, onText) { const r = await this.sample(messages, { cache: false, onText: ({ text }) => onText?.(text) }); return r.text; },
-  async json(prompt, tier = 'default') {
+  // opts.signal (an AbortSignal) lets a Stop button cancel a request.
+  async text(prompt, tier = 'default', opts = {}) { const r = await this.sample(prompt, { cache: false, modelTier: tier, signal: opts.signal }); return r.text; },
+  async chat(messages, onText, opts = {}) { const r = await this.sample(messages, { cache: false, signal: opts.signal, onText: ({ text }) => onText?.(text) }); return r.text; },
+  async json(prompt, tier = 'default', opts = {}) {
     let v = null;
     if (typeof this.sample.json === 'function') {
-      try { v = await this.sample.json(prompt, { modelTier: tier }); } catch (e) { if (e?.code) throw e; }
+      try { v = await this.sample.json(prompt, { modelTier: tier, signal: opts.signal }); } catch (e) { if (e?.code || opts.signal?.aborted) throw e; }
     }
     if (v == null || typeof v === 'string') {
-      const r = v ?? (await this.sample(prompt + '\n\nReturn ONLY the JSON object, no commentary and no code fences.', { modelTier: tier, cache: false })).text;
+      const r = v ?? (await this.sample(prompt + '\n\nReturn ONLY the JSON object, no commentary and no code fences.', { modelTier: tier, cache: false, signal: opts.signal })).text;
       v = parseLooseJSON(r);
     } else if (v && typeof v === 'object' && typeof v.text === 'string' && !Array.isArray(v)) {
       const p = parseLooseJSON(v.text); if (p) v = p;
@@ -271,7 +285,7 @@ function conceptStats() {
   return Object.values(m).map(c => ({ ...c, n: c.right + c.wrong, acc: c.right / (c.right + c.wrong) }));
 }
 function weakConcepts(topicId) {
-  return conceptStats().filter(c => c.wrong > 0 && c.acc < 0.67 && T(c.topicId) && (!topicId || c.topicId === topicId))
+  return conceptStats().filter(c => c.wrong > 0 && c.acc < 0.67 && (topicId ? c.topicId === topicId : T(c.topicId)))
     .sort((a, b) => b.wrong - a.wrong || a.acc - b.acc || b.last - a.last);
 }
 function strongConcepts() { return conceptStats().filter(c => c.right >= 2 && c.acc >= 0.8 && T(c.topicId)).sort((a, b) => b.right - a.right); }
@@ -328,7 +342,15 @@ function topicWords(t) {
   const raw = [t.title, ...t.sections.map(s => s.c), ...t.terms.map(x => x[0])].join(' ');
   return [...new Set(norm(raw).split(/[^a-z0-9²³₀-₉']+/).filter(w => w.length > 3 && !STOP.has(w)))];
 }
-function materialsFor(t) { return S.materials.filter(m => m.subject === t.subject || m.subject === 'any'); }
+// Built-in lessons use notes tagged with their subject or "Any subject", never "Other" or removed ones.
+function materialsFor(t) { return S.materials.filter(m => !m.removed && m.subject !== 'other' && (m.subject === t.subject || m.subject === 'any')); }
+// Lessons scan the first part of each material only, and cache its passages.
+const lessonChunks = new Map();
+function materialChunks(m) {
+  const text = (MatStore.text(m.id) || '').slice(0, MAT_LIMITS.lessonScan), c = lessonChunks.get(m.id);
+  if (c && c.len === text.length) return c.chunks;
+  const out = chunks(text); lessonChunks.set(m.id, { len: text.length, chunks: out }); return out;
+}
 function chunks(text) {
   const paras = String(text).split(/\n\s*\n|(?<=[.!?])\s{2,}/).map(p => p.replace(/\s+/g, ' ').trim()).filter(p => p.length > 40);
   const out = [];
@@ -337,7 +359,7 @@ function chunks(text) {
 }
 function relevantExcerpts(t, n = 2, words) {
   const kw = words || topicWords(t), res = [];
-  for (const m of materialsFor(t)) for (const c of chunks(m.text)) {
+  for (const m of materialsFor(t)) for (const c of materialChunks(m)) {
     const lc = norm(c); const score = kw.reduce((s, w) => s + (lc.includes(w) ? 1 : 0), 0);
     if (score > 0) res.push({ text: c, score, title: m.title });
   }
@@ -346,7 +368,7 @@ function relevantExcerpts(t, n = 2, words) {
 function materialCards(t) {
   const kw = topicWords(t), cards = [];
   for (const m of materialsFor(t)) {
-    const lines = m.text.split(/\n|(?<=[.!?])\s+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const lines = (MatStore.text(m.id) || '').slice(0, MAT_LIMITS.lessonScan).split(/\n|(?<=[.!?])\s+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
     for (const l of lines) {
       let f, b, mm;
       if ((mm = l.match(/^[-•*\d.)\s]*([A-Za-z][^:]{2,48}):\s+(.{8,220})$/))) { f = mm[1].trim(); b = mm[2].trim(); }

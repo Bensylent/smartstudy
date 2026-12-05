@@ -135,14 +135,16 @@ with sync_playwright() as p:
     log.append("after reload view: " + page.inner_text(".lesson-head h1") + " | attempts: " + str(page.evaluate("JSON.parse(localStorage.getItem('smartstudy.v1')).record.attempts.length")))
 
     # Materials
-    page.click("nav#nav >> text=Preferences")
+    page.click("nav#nav >> text=My Materials"); page.click("text=Add notes or a book")
     page.wait_for_selector("#mat-form")
     page.fill("#mat-title", "Unit 3 circuits notes")
     page.select_option("#mat-subject", "physics")
     page.fill("#mat-text", "Circuits unit notes from Ms. Patel.\n\nVoltage: the electric potential difference between two points, measured with a voltmeter connected in parallel.\n\nCurrent is the rate of flow of electric charge. In our lab we measured current with an ammeter placed in series with the bulb, and the current was the same on both sides of the bulb.\n\nKirchhoff's voltage law says the voltages around any closed loop add to zero, so in a series circuit the voltage drops add up to the battery voltage.")
     page.click("#mat-form button[type=submit]")
-    page.wait_for_timeout(300)
+    page.wait_for_selector(".mat-page")
+    page.click("nav#nav >> text=My Materials")
     log.append("materials: " + " | ".join(page.locator(".mat-list b").all_inner_texts()))
+    page.click("nav#nav >> text=Preferences"); page.wait_for_selector("#prefs-form")
     # Change preference: visual + direct + fast
     page.check("input[name=style][value=visual]")
     page.check("input[name=personality][value=direct]")
@@ -166,7 +168,7 @@ with sync_playwright() as p:
     # Tablet + phone + dark
     for name, vp in [("tablet", {"width": 820, "height": 1180}), ("phone", {"width": 390, "height": 844})]:
         page.set_viewport_size(vp)
-        for v in ["home", "subjects", "tutor", "flashcards", "practice", "progress", "preferences"]:
+        for v in ["home", "subjects", "materials", "tutor", "flashcards", "practice", "progress", "preferences"]:
             page.goto(URL.split('#')[0] + "#" + v)
             page.wait_for_timeout(250)
             o = overflow(page)
